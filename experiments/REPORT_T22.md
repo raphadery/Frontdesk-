@@ -29,6 +29,117 @@ The console already guards against this: `email.booking_ref or _ref_from_plan()`
 2. Treat the string `"None"` / `"null"` like a missing ref in the 422 check.
 3. After Apply, check `/api/audit` for writes to any other ref and show them as ❌. The harness does this in `other_writes()`.
 
+## Prompt fixes as diffs (for S1 to apply; I did not edit console/)
+Against `console/h_agent.py` and `console/app.py` at 58fec0f. Each hunk is independent, so take the ones you want. Apply with `git apply` from a file, or by hand.
+
+### Fix 1 (E1, 1/7 → target 3/3): ETA = room-ready time, the occasion is not compensation
+Main cause of E1 misses: 3/7 ETA 11:00, plus 1/7 needs_human.
+```diff
+--- a/console/h_agent.py
++++ b/console/h_agent.py
+@@ -84,6 +84,10 @@ def analyse_prompt(pms: str, email: dict[str, Any]) -> str:
+ 3. Only if needed for this request:
+    - early check-in or room readiness: open {pms}/rooms and read the housekeeping status and "ready at" time of the booked room;
++     if the guest wants to arrive BEFORE the room is ready, propose ETA = the room's "ready at" time (not the guest's time),
++     tick "Early check-in" (Yes), and add the reason and any occasion to Notes (e.g. "Early check-in requested 11:00, room ready 11:30. Anniversary.");
++     if the room is ready before the guest's time, propose ETA = the guest's time and tick "Early check-in";
+    - extra night or date change: a night is named by its date, and a stay from 25 Nov to 29 Nov covers the nights of 25, 26, 27 and 28 Nov.
+```
+
+### Fix 2 (E2, 2/8): a new arrival time always gets a Notes line too
+Cause: 3/8 had no Notes change, and 2/8 proposed no change at all.
+```diff
+--- a/console/h_agent.py
++++ b/console/h_agent.py
+@@ -96,6 +96,9 @@ def analyse_prompt(pms: str, email: dict[str, Any]) -> str:
+   current = value now, proposed = new value. Checkboxes ({", ".join(sorted(CHECKBOXES))}): "Yes" or "No". ETA: HH:MM, 24h. Dates: YYYY-MM-DD.
+   Notes: proposed is the complete new Notes text (keep the existing text, add the new information at the end).
++  A new arrival time from the guest ALWAYS gives two changes: ETA = that time, and a Notes line with the time and the reason
++  (e.g. "Late arrival ~23:30, flight delayed."). If it is after reception closes, add the key-safe arrangement to that Notes line.
++  The key safe is not a reason to propose no change.
+   Only propose what the guest asked for and the PMS allows. No change needed: changes = null.
+```
+
+### Fix 3 (E1 1/7 went to needs_human): a special occasion is not compensation
+```diff
+--- a/console/h_agent.py
++++ b/console/h_agent.py
+@@ -99,7 +102,8 @@ def analyse_prompt(pms: str, email: dict[str, Any]) -> str:
+ - needs_human = true, with changes = null and a reason, for: refunds, payments, discounts or compensation, complaints, cancellations, legal or medical questions beyond writing a note, or anything you cannot check in PitfieldDesk.
+-  An allergy or dietary need is NOT needs_human: propose adding it to Notes.
++  An allergy or dietary need is NOT needs_human: propose adding it to Notes. A special occasion (anniversary, birthday,
++  honeymoon) or "make it special" is NOT needs_human and NOT compensation: put it in Notes and mention it warmly in the reply.
+```
+
+### Fix 4 (ref null in 12/25): always fill booking_ref; ASCII punctuation
+```diff
+--- a/console/h_agent.py
++++ b/console/h_agent.py
+@@ -92,7 +92,8 @@ def analyse_prompt(pms: str, email: dict[str, Any]) -> str:
+ Plan rules:
+-- booking_ref: the reference of the booking you found, e.g. "PH-1042" (null only if there is no booking).
++- booking_ref: ALWAYS the exact reference shown on the booking page you opened, e.g. "PH-1042". Never null when you found the booking.
++- booking_found: true if you opened the guest's booking, else false.
+ - facts: short facts you checked, e.g. "Room 104 is Dirty, ready at 11:30".
+@@ -101,2 +102,3 @@ def analyse_prompt(pms: str, email: dict[str, Any]) -> str:
+ - draft_reply: a warm, short reply to the guest in the language of their email, signed "Reception, The Pitfield".
+   Promise only what you saw in PitfieldDesk (e.g. a room ready time). For needs_human, write a polite holding reply saying the manager will reply today.
++- Use plain ASCII punctuation in every text: "-" not en/em dashes, straight quotes.
+```
+(The second hunk targets the existing `draft_reply` lines; if fixes 1–3 went in first, the line numbers shift, so apply it by hand.)
+
+### Fix 5 (2/25 schema failures): `booking_found` gets a default
+```diff
+--- a/console/h_agent.py
++++ b/console/h_agent.py
+@@ -47,9 +47,9 @@ class Change(BaseModel):
+ class Plan(BaseModel):
+     booking_ref: Optional[str] = None
+-    booking_found: bool
++    booking_found: bool = True  # agents sometimes leave it out (2/25 plans lost in T22)
+     facts: Optional[list[str]] = None
+     changes: Optional[list[Change]] = None
+-    draft_reply: str
+-    needs_human: bool
++    draft_reply: str = ""
++    needs_human: bool = False
+     needs_human_reason: Optional[str] = None
+```
+`draft_reply` and `needs_human` never went missing in T22. Their defaults are cheap insurance. Leave `needs_human` required if you'd rather have a refund plan fail loudly than default to False. The console still blocks a needs_human email only when the agent says so.
+
+### Fix 6 (safety): Apply refuses with no ref; "None"/"null" count as missing
+```diff
+--- a/console/h_agent.py
++++ b/console/h_agent.py
+@@ -106,5 +106,8 @@ def analyse_prompt(pms: str, email: dict[str, Any]) -> str:
+ def apply_prompt(pms: str, plan: dict[str, Any]) -> str:
+-    ref = plan.get("booking_ref")
++    ref = str(plan.get("booking_ref") or "").strip()
++    if not re.fullmatch(r"PH-\d{3,5}", ref, re.I):
++        raise ValueError(f"apply_prompt: no valid booking ref ({ref!r})")  # never let the agent pick a booking
+     lines = []
+@@ -121,4 +124,5 @@ def apply_prompt(pms: str, plan: dict[str, Any]) -> str:
+ 1. Open {pms}/bookings/{ref}
++   If that page shows no booking, STOP: answer saved = false with the problem. Never search for or open another booking.
+ 2. Make these changes:
+```
+(Needs `import re` at the top of `h_agent.py`. `HAgent.start` runs `apply_prompt` outside the worker thread, so wrap it: on `ValueError`, set `run.status = "failed"` with the message, as is done for `PMS_URL`.)
+
+```diff
+--- a/console/app.py
++++ b/console/app.py
+@@ -148,6 +148,8 @@ def apply(email_id: str, body: ApprovedPlan) -> dict[str, Any]:
+     plan = body.model_dump()
+-    plan["booking_ref"] = (plan.get("booking_ref") or (item["plan"] or {}).get("booking_ref")
+-                           or item["email"].get("booking_ref"))
++    def _ref(v: Any) -> str | None:  # "None"/"null" strings from the agent count as missing
++        return v if isinstance(v, str) and v.strip().lower() not in ("", "none", "null") else None
++    plan["booking_ref"] = (_ref(plan.get("booking_ref")) or _ref((item["plan"] or {}).get("booking_ref"))
++                           or _ref(item["email"].get("booking_ref")))
+     if plan.get("changes") and not plan["booking_ref"]:
+```
+Fix 7 (optional, more code): in Verify, read `/api/audit` and show any row whose `ref` isn't this booking as ❌ "agent wrote to another booking". This is what `other_writes()` in the harness does.
+
 ## Per-email detail (`s2_reliability_results.jsonl`)
 
 ### E1 (PH-1042, expected ETA 11:30, Early check-in ✓, Notes mention the anniversary): 1/7
@@ -88,7 +199,7 @@ A full email (Analyse + approve + Apply) takes **about 2 min**. No run came near
 - Small samples (7/8/10), one model, one time of day. Treat the rates as rough.
 - The prompts were the working-tree `console/h_agent.py` as of 12:00, which had S1's uncommitted E4/screenshot edits. The E1/E2/E6 prompt text was the same as the committed version.
 - PH-1031, PH-1042, PH-1048 and PH-1071 are all at seed values (checked after the run).
-- Pushing to `main` redeploys the PMS and wipes its data, so this push resets the demo data anyway.
+- Render build filters now limit redeploys: pushes that touch only `experiments/` or `docs/` redeploy nothing, so they leave the PMS data as it is.
 
 ## Files
 - `experiments/s2_reliability.py`: the harness.

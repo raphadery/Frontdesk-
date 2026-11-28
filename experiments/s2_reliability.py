@@ -205,7 +205,11 @@ def main() -> None:
     p.add_argument("--emails", nargs="+", default=["E1", "E2", "E6"])
     p.add_argument("--trials", type=int, default=5)
     p.add_argument("--first", type=int, default=1)
+    p.add_argument("--out", default=None, help="results file name in experiments/ (default s2_reliability_results.jsonl)")
     a = p.parse_args()
+    global RESULTS
+    if a.out:
+        RESULTS = Path(__file__).with_name(a.out)
     if not os.getenv("HAI_API_KEY"):
         sys.exit("HAI_API_KEY is missing from .env")
     print("healthz:", httpx.get(f"{PMS}/healthz", timeout=90).text)
