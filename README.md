@@ -14,9 +14,12 @@ _~100 words: what we built and the customer frustration it removes._
 - Showcase: TBD (showcase.hcompany.ai, required)
 
 ## Run it
-```bash
-cp .env.example .env   # add your H Company API key
-# TODO: install + run commands
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements.txt
+copy .env.example .env   # then paste your HAI_API_KEY into .env
+.\.venv\Scripts\python smoke_test.py --check-only   # key + region check
+.\.venv\Scripts\python smoke_test.py                # first real agent run
 ```
 
 ## Submission checklist (due 16:00)
