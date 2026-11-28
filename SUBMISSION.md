@@ -1,4 +1,4 @@
-# Showcase submission: Frontdesk (paste-ready)
+# Showcase submission: Xenia (paste-ready)
 
 Final text for showcase.hcompany.ai and the submit form. It replaces `experiments/SUBMISSION_DRAFT.md` (S2's draft, written before CP2).
 Every number here was measured today and is cited below. `TODO` = still missing.
@@ -6,7 +6,10 @@ Every number here was measured today and is cited below. `TODO` = still missing.
 ---
 
 ## Name
-Frontdesk
+Xenia
+
+## Name meaning (one line, for the pitch)
+> Xenia: the ancient law of hospitality, now in your inbox. (Xenia is the Greek sacred duty of hospitality to strangers.)
 
 ## Tagline (~110 characters)
 > Guest emails in, booking changes made: an agent that works the hotel's booking software through its screen.
@@ -16,12 +19,12 @@ Alternative (puts the approval first):
 
 ## What it does (~100 words, the customer and the frustration)
 > A guest emails at 7am: "We land early, can we check in at 11? It's our anniversary." At an independent hotel, a receptionist has to find the booking, check housekeeping, retype the request into the booking software and reply. That software has no API, or one only big chains can pay for, so it's all done by hand. Replies are slow and requests get forgotten.
-> Frontdesk reads each email and sends an H agent into the hotel's booking software, through its screen. It proposes exact changes and a reply. The receptionist approves, a second agent makes the edit, and Frontdesk checks the saved booking before the reply goes out.
+> Xenia reads each email and sends an H agent into the hotel's booking software, through its screen. It proposes exact changes and a reply. The receptionist approves, a second agent makes the edit, and Xenia checks the saved booking before the reply goes out.
 
 (About 105 words.)
 
 ## How it works
-1. **Inbox.** Guest emails arrive in the Frontdesk console. Code pulls out the booking reference.
+1. **Inbox.** Guest emails arrive in the Xenia console. Code pulls out the booking reference.
 2. **Analyse (read only), as soon as the email arrives.** An H agent opens PitfieldDesk, a deliberately old-style booking system with no API, in a real cloud browser. It reads the booking and checks housekeeping or availability. It returns a structured plan: the field changes (current → proposed, each with a reason), a draft reply, and whether a person is needed.
 3. **Approve.** The receptionist sees the plan and a replay of what the agent did. They can edit any proposed value or the reply, then approve or reject. Nothing in the booking system has changed yet.
 4. **Apply.** A second agent with a narrower brief opens that one booking and makes exactly the approved changes. It's told never to open another booking.
@@ -29,7 +32,7 @@ Alternative (puts the approval first):
 6. **Needs a human.** Refunds, complaints, payments and cancellations are flagged for a person, with a polite holding reply. The agent changes nothing.
 
 ## Why it needs computer use
-> Independent hotels run booking software that has no API, or one only big chains can pay for. Integration tools skip them, so the only interface is the screen the receptionist already uses. Frontdesk works through that screen. We also ran the same Apply step on HotelDruid, a real open-source hotel PMS we didn't build: 3/3 edits, each read back and confirmed by code. The latest used our shipped Apply settings and E1's note, and took 73 s.
+> Independent hotels run booking software that has no API, or one only big chains can pay for. Integration tools skip them, so the only interface is the screen the receptionist already uses. Xenia works through that screen. We also ran the same Apply step on HotelDruid, a real open-source hotel PMS we didn't build: 3/3 edits, each read back and confirmed by code. The latest used our shipped Apply settings and E1's note, and took 73 s.
 
 ## Reliability (measured on 28 Nov, deployed services)
 - **E1 early check-in, full loop: 3/3** at checkpoint CP2 (13:09). Each run started with a demo reset, then: plan → approve → Apply → all 4 checks green (ETA, Early check-in, Notes, other bookings untouched). Apply took 45–48 s of agent time.

@@ -1,4 +1,4 @@
-# SPEC: Frontdesk (working name)
+# SPEC: Xenia (built as "Frontdesk")
 
 > An agent for independent hotels. It reads guests' emails, makes the changes in the hotel's booking software
 > the way a receptionist would, and drafts the reply. Nothing is changed or sent until the receptionist approves.
@@ -21,7 +21,7 @@ Existing tools (Mews, Cloudbeds, Duve) only send **template emails**. They don't
 
 ## 3. The core loop (must work by 13:45)
 ```
-Guest email arrives in the Frontdesk console
+Guest email arrives in the Xenia console
   → [Analyse]  Agent session 1 (READ ONLY) opens the PMS, finds the booking,
                checks room status / availability, returns a structured PLAN:
                proposed field changes + draft reply + "needs a human?" flag
@@ -50,7 +50,7 @@ Demo day plan: E1 runs **live**. E6 shown live or cached (the "agent knows its l
 
 ## 5. Architecture
 ```
-┌──────────────── Frontdesk console (console/) ────────────────┐       ┌──── H Agents API (EU) ────┐
+┌──────────────── Xenia console (console/) ────────────────┐       ┌──── H Agents API (EU) ────┐
 │ FastAPI + one HTML page                                      │──────▶│ h/web-surfer-flash        │
 │ Inbox · Approval card · Live step log · Watch-live link      │◀──────│ cloud browser drives PMS  │
 │ Verify step reads PMS JSON API                               │       └───────────┬───────────┘
@@ -89,7 +89,7 @@ Seed data: 20 rooms (101–110 Double, 201–206 Twin, 301–304 Family), ~25 bo
 
 Deploy: Render free web service (`gunicorn app:app`, root dir `pms/`), env `RESET_TOKEN`. Seed on startup if the DB is missing.
 
-## 7. Component B: Frontdesk console (owner: S1, folder `console/`)
+## 7. Component B: Xenia console (owner: S1, folder `console/`)
 FastAPI backend + a single `index.html` (vanilla JS, no build step).
 
 Screen layout: **left** inbox (guest emails, status chip: New / Analysing / Awaiting approval / Applying / Done / Needs human). **Centre** the selected email and the **approval card**: booking found, a table of proposed changes (field · current → proposed · reason), editable draft reply, buttons **Approve & apply** / **Reject**. **Right** live agent panel: step log (polled from the session's `changes`), elapsed time, **Watch live** link (Agent View), then ✅/❌ per verified change.

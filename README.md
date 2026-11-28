@@ -1,4 +1,5 @@
-# Frontdesk: a front-desk agent for independent hotels
+# Xenia: a front-desk agent for independent hotels
+*Xenia: the ancient law of hospitality, now in your inbox.* (Xenia is the Greek duty of hospitality to strangers.)
 
 > Guest emails in, booking changes made. An agent that works the hotel's booking software through its screen,
 > and changes nothing until the receptionist approves.
@@ -8,7 +9,7 @@ Built at the Computer Use Agents Hackathon London (28 Nov 2026) with [H Company'
 ## What it does
 A guest emails at 7am: "We land early, can we check in at 11? It's our anniversary." In an independent hotel, a receptionist has to read that, open the booking software, find the booking, check housekeeping, retype the request and reply. Their booking software has no API, or one only big chains can pay for, so this is manual. Replies are slow and requests get forgotten.
 
-Frontdesk reads each guest email and uses an H agent to look up the booking in the hotel's own booking software, through its screen. It proposes the changes and a reply. The receptionist approves, the agent makes the edits, and Frontdesk checks the saved booking before the reply goes out.
+Xenia reads each guest email and uses an H agent to look up the booking in the hotel's own booking software, through its screen. It proposes the changes and a reply. The receptionist approves, the agent makes the edits, and Xenia checks the saved booking before the reply goes out.
 
 ## Links
 - Live product: https://frontdesk-console.onrender.com (login required; judges have the credentials)
@@ -17,7 +18,7 @@ Frontdesk reads each guest email and uses an H agent to look up the booking in t
 - Showcase: TBD
 
 ## How it works
-1. **Inbox.** Guest emails arrive in the Frontdesk console. Code pulls out the booking reference.
+1. **Inbox.** Guest emails arrive in the Xenia console. Code pulls out the booking reference.
 2. **Analyse (read only), as soon as the email arrives.** An H agent opens PitfieldDesk, a deliberately old-style booking system with no API, in a real cloud browser. It reads the booking, checks housekeeping or availability, and returns a structured plan: field changes (current → proposed, each with a reason), a draft reply, and whether a person is needed.
 3. **Approve.** The receptionist sees the plan and a replay of what the agent did. They can edit any value or the reply, then approve or reject. Nothing has changed in the booking system yet.
 4. **Apply.** A second agent with a narrower brief opens that one booking and makes exactly the approved changes.
