@@ -206,7 +206,15 @@ def on_run_finished(item: dict[str, Any], run: Run) -> None:
 
 # ---------------------------------------------------------------- verify (T13)
 def _norm(s: Any) -> str:
-    return str(s if s is not None else "").strip().lower().replace("-", "_").replace(" ", "_")
+    s = str(s if s is not None else "").split("(")[0]  # "ETA (HH:MM)" -> "ETA"
+    return s.strip().lower().replace(".", "").replace("-", "_").replace(" ", "_")
+
+
+# Form labels that don't normalise to the PMS JSON key on their own.
+FIELD_ALIASES = {"room_no": "room_no", "room": "room_no", "room_number": "room_no",
+                 "check_in_time": "eta", "arrival_time": "eta", "note": "notes",
+                 "early_checkin": "early_check_in", "late_check_out": "late_checkout",
+                 "arrival": "arrival_date", "departure": "departure_date"}
 
 
 def _value_matches(expected: str, actual: Any) -> bool:
@@ -232,7 +240,8 @@ def verify_changes(item: dict[str, Any]) -> list[dict[str, Any]]:
     keys = {_norm(k): k for k in booking}
     checks = []
     for c in changes:
-        key = keys.get(_norm(c["field"]))
+        n = _norm(c["field"])
+        key = keys.get(n) or keys.get(FIELD_ALIASES.get(n, ""))
         actual = booking.get(key) if key else None
         checks.append({"field": c["field"], "expected": c["proposed"],
                        "actual": actual if key else "(field not found)",
