@@ -58,7 +58,7 @@ Sessions 2 and 3 (S2, S3) only pick up tasks assigned to them below.
 | Live | 11:45 real runs: **E6** refund → needs_human, no change (49 s) ✅ · **E2** no ref → searched "Okafor", found PH-1048, ETA 23:30 + Notes, single save, verify ✅✅ (49 s + 47 s) | S1 | | ✅ |
 | Live2 | 11:50–12:00 real runs: **E3** Children 1 + Cot ✅✅ · **E4** (no ref) fixed: agent now checks the night of the current departure date, proposes Departure 2026-11-30, ref recovered from its facts, verify ✅ · **E5** allergy Notes ✅. All 6 emails pass live once | S1 | | ✅ |
 | Screen | 12:01 console shows the agent's live screenshot during runs (fetched by the backend, key stays server-side). Committed d76c4ae, **not pushed yet** (S2 harness running) | S1 | console/ | ✅ local |
-| ⚠️ | **Every push to `main` redeploys the PMS and wipes its data** (seen 11:47). Before rehearsals and the demo: no pushes, or set Render Build Filter to `pms/**` | all | | open |
+| ⚠️ | **Render Build Filters set 12:10**: PMS redeploys (and wipes its data) only on changes in `pms/**`; the console only on `console/**` or `requirements.txt` (its inbox resets). Pushes to `experiments/` or docs redeploy nothing. **S3: don't push `pms/` while anyone has H runs going, nor during rehearsal/demo** | all | | ✅ |
 | T13 | Verify: compare PMS `/api/bookings/<ref>` with the plan, ✅/❌ | S1 | console/ | ✅ tested against real PMS JSON (scratch DB) |
 | T20 | Can `h/web-surfer-flash` find a booking and edit its notes in a public QloApps or HotelDruid demo? 2 runs each, nothing destructive | S2 | experiments/ | ready |
 | T21 | Write the 6 guest emails (SPEC §4) as `console/data/emails.json`: id, from_name, from_email, subject, body, booking_ref (or null), received_at | S2 | console/data/ only | ready |
