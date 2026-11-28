@@ -1,15 +1,10 @@
 # Team notes: Computer Use Agents Hackathon (London, Sat 28 Nov 2026)
 
 Shared notes for all Claude sessions working in this repo.
-**Session 1 (S1) is the coordinator**: it owns this file's plan and the task board.
+**Session 1 (S1) is the coordinator**: it owns this file, the task board and `SPEC.md`.
 Sessions 2 and 3 (S2, S3) only pick up tasks assigned to them below.
 
-## Key deadlines
-| Time | What |
-|---|---|
-| **16:00** | Submission: description, code link, live link, demo video, showcase.hcompany.ai entry |
-| 17:00 | Finalists announced |
-| 17:15 | Live pitches |
+**Decision (11:10): we build Frontdesk, the hotel guest-email agent. Read `SPEC.md` before doing anything.** Solo hacker (Raphaël) + 3 Claude sessions.
 
 ## Setup facts (learned the hard way)
 - Project folder: `C:\Users\rapha\Documents\Hackathons\computer-use-agents-hackathon-london`. `cd` there first.
@@ -20,48 +15,65 @@ Sessions 2 and 3 (S2, S3) only pick up tasks assigned to them below.
 - Watch/replay a run: `https://platform.hcompany.ai/agents/sessions/<session_id>`
 - Inspect or cancel a run: `.\.venv\Scripts\python inspect_session.py <id> [--cancel]`
 - Fast agent: `h/web-surfer-flash`. Others: `h/web-surfer-pro`, `h/holo-desktop`.
-- **Only 3 H sessions can run at once (free plan), shared by ALL Claude sessions.** Cancel runs you no longer need.
+- **Only 3 H sessions can run at once (free plan), shared by ALL Claude sessions.** S1 ≤ 1, S2 ≤ 2, S3 ≤ 0 unless told. Cancel runs you no longer need.
+- No Docker, cloudflared or ngrok on this laptop.
+
+## Lessons from the feasibility tests (T2, T3)
+- An agent run takes **1–3.5 min**. Keep tasks narrow; split read and write into separate sessions.
+- The agent can contradict its own notes (wrong council). **Do lookups in code**, pass facts into the prompt.
+- **Lists in `answer_schema` must be `Optional`**: the agent returns `null`, not `[]`.
+- Sites with reCAPTCHA or JS-heavy forms fail. Our PMS uses plain HTML forms.
 
 ## Rules for parallel sessions
-1. Each session works only in the files or folders its task names. Never edit another session's files.
-2. Only S1 edits `NOTES.md`, `README.md`, `CLAUDE.md` and `requirements.txt`. To add a dependency, write it in your report and S1 adds it.
-3. Commit only your own files, with the message prefixed `[S2]` / `[S3]`. Pull (`git pull --rebase`) before pushing.
-4. Each session ends with a short report: what works, what failed, run links, recommendation.
+1. Each session works only in the folders its task names. Never edit another session's files.
+2. Only S1 edits `NOTES.md`, `SPEC.md`, `README.md`, `CLAUDE.md` and `requirements.txt`. Need a dependency? Put it in your own folder's `requirements.txt` and mention it in your report.
+3. Commit only your own files, message prefixed `[S1]` / `[S2]` / `[S3]`. `git pull --rebase` before every push. Push often (every working step).
+4. End each task with a short report in your folder (`<folder>/REPORT_<task>.md`): what works, what failed, run links, next step. Then tell the user it's done.
 
-## Current status
-- [x] Repo + private GitHub repo (`raphadery/computer-use-agents-hackathon-london`)
-- [x] H API key working (EU), first agent run succeeded
-- [ ] **Choose the idea** (shortlist below)
-- [ ] Build MVP
-- [ ] Demo video + showcase entry + submission
-
-## Idea shortlist
-1. **Delay Repay autopilot**: check the train delay, fill the operator's claim form, pause for approval before submitting. *(top pick)*
-2. **Council/gov form helper**: postcode → right council → right form → summary for approval.
-3. Multi-site flat hunt (parallel agents, ranked shortlist).
-4. Voice "do it for me" for people who struggle online.
-5. Returns/refunds chaser.
-
-### Already on showcase.hcompany.ai (56 projects, checked 28 Nov)
-- **Taken, avoid:** voice life-admin for low-vision/eyes-free users (Voilà, Life-Admin Operator, Brainy), grocery refunds (Refundit), subscription cancelling (Kerdaxis), promo-code price hunting (Pricehunter), generic admin agent, QA/accessibility testing (many), record-and-replay (many).
-- **Not covered:** train delay compensation, UK council services, flat hunting.
-- Ideas #4 and #5 are dropped. Originality is judged on the *approach*: make ours proactive (the agent finds money owed / problems to report without being asked), not just "fill a form when asked".
+## Timetable (now → 16:00)
+| Time | S1 (coordinator) | S2 | S3 | You (Raphaël) |
+|---|---|---|---|---|
+| 11:10–12:15 | T10 console skeleton (UI + backend, mocked agent) | T20 real-PMS feasibility (QloApps / HotelDruid), then T21 write the 6 guest emails | T30 build PMS + T31 deploy it | Create the Render account (T31 needs it) |
+| 12:00 | | | | Lunch: eat at the desk |
+| **12:15** | **Checkpoint 1:** PMS online + one Analyse run on E1 returns a plan | | | Check the PMS URL in your browser |
+| 12:15–13:45 | T11 Analyse + T12 Apply + T13 Verify wired to the real PMS | T22 prompts + reliability harness (5 runs × E1, E2, E6) | T32 PMS polish (audit log, reset, look) + T33 deploy console | Try the console, give feedback |
+| **13:45** | **Checkpoint 2: E1 full loop works 3 times in a row. Feature freeze.** | | | Go / no-go on stretch goals |
+| 13:45–14:30 | Bug fixes, demo reset button | Stretch: QloApps clip *or* morning batch | Stretch: guest memory (Cognee) | Write the pitch (SPEC §10) |
+| 14:30–15:00 | Rehearsal support | Final reliability run | Final deploy check | **Rehearse the demo twice** |
+| 15:00–15:20 | | | | **Record the demo video** |
+| 15:20–15:45 | Submission text, repo public | | | **Showcase entry + submit form** |
+| **16:00** | **Deadline** | | | |
+| 16:00–17:15 | Q&A prep | | | Rehearse the 3-min pitch |
 
 ## Task board
-| ID | Task | Owner | Files | Status |
+| ID | Task | Owner | Folder | Status |
 |---|---|---|---|---|
-| T1 | Pick the idea with the user | S1 | NOTES.md | in progress |
-| T2 | Feasibility test for idea #1: can `h/web-surfer-flash` read a real delay on Realtime Trains and reach a Delay Repay claim form (stop before submitting)? | S2 | `experiments/s2_*` | ready |
-| T3 | Feasibility test for idea #2: can the agent find the council from a postcode and reach a fly-tipping / pothole report form (stop before submitting)? | S3 | `experiments/s3_*` | ready |
+| T1 | Pick the idea | S1 | — | ✅ Frontdesk |
+| T2 | Delay Repay feasibility | S2 | experiments/ | ✅ done (backup idea) |
+| T3 | Council forms feasibility | S3 | experiments/ | ✅ done (conditional go) |
+| T10 | Console skeleton: FastAPI + index.html, 3-column layout, inbox from `console/data/emails.json`, mocked agent | S1 | console/ | ⏳ next |
+| T11 | Analyse: session 1 (read only) → Plan schema → approval card | S1 | console/ | pending (needs T31) |
+| T12 | Apply: session 2 with the approved changes | S1 | console/ | pending |
+| T13 | Verify: compare PMS `/api/bookings/<ref>` with the plan, ✅/❌ | S1 | console/ | pending |
+| T20 | Can `h/web-surfer-flash` find a booking and edit its notes in a public QloApps or HotelDruid demo? 2 runs each, nothing destructive | S2 | experiments/ | ready |
+| T21 | Write the 6 guest emails (SPEC §4) as `console/data/emails.json`: id, from_name, from_email, subject, body, booking_ref (or null), received_at | S2 | console/data/ only | ready |
+| T22 | Prompt tuning + harness: run Analyse and Apply 5× on E1, E2, E6 against the deployed PMS; success rate, time; propose prompt fixes | S2 | experiments/ | pending (needs T31, T11) |
+| T30 | Build the PitfieldDesk PMS exactly as SPEC §6 (Flask + SQLite, seed data, pages, JSON API, reset) | S3 | pms/ | ready |
+| T31 | Deploy the PMS on Render (free web service, root `pms/`) and put the public URL in your report | S3 + you | pms/ | pending (needs your Render account) |
+| T32 | PMS polish: audit log, "Booking saved" banner, dated look, `/healthz` | S3 | pms/ | pending |
+| T33 | Deploy the console on Render as a second service | S3 | (deploy only) | pending |
 
-### Brief for S2 (T2)
-Write `experiments/s2_delay_repay.py`, modelled on `smoke_test.py` (truststore, EU region). Run at most 2 H sessions at a time.
-1. Ask the agent for the real-time record of a recent delayed London train (e.g. a London Euston departure yesterday evening) on realtimetrains.co.uk: scheduled vs actual arrival, delay in minutes. Use `answer_schema` (Pydantic) for structured output.
-2. Ask the agent to open the Delay Repay claim page of that train company, describe the form fields and whether a login or ticket upload is needed. **It must not submit anything.**
-3. Run each task 3 times to judge reliability. Report success rate, time per run, replay links, blockers (CAPTCHA, login, bot detection), and a go/no-go.
+### Brief for S2: T20 then T21
+- **T20 (by 11:50):** find a public demo of QloApps (or HotelDruid) with admin access. Write `experiments/s2_real_pms.py`. Ask the agent to open the admin, find any booking, and add the note "Test note from Frontdesk" (no deletions, no cancellations). 2 runs. Report: works / blockers / time / replay links → `experiments/REPORT_T20.md`. Max 1 H session at a time while S1 is testing.
+- **T21 (by 12:15):** `console/data/emails.json`, 6 emails matching SPEC §4 exactly (guest names, refs PH-1042 etc., the same facts S3 seeds). Natural, realistic guest writing; E4 and E2 without a booking ref (name only).
 
-### Brief for S3 (T3)
-Write `experiments/s3_council_forms.py`, modelled on `smoke_test.py`. Run at most 1 H session at a time.
-1. Given postcode `SW7 2AZ` (Imperial), ask the agent to find the responsible council on gov.uk ("Find your local council") and open its fly-tipping or pothole report page.
-2. Ask it to list the form fields and whether an account is needed. **It must not submit anything.**
-3. Repeat with 2 other London postcodes (different councils). Report success rate, time per run, replay links, blockers, and a go/no-go.
+### Brief for S3: T30 then T31
+- **T30 (by 12:00):** build `pms/` exactly as SPEC §6. Flask + SQLite, server-rendered HTML forms, no JS needed. Seed data must match SPEC §4 (Dupont PH-1042 room 104 Dirty ready 11:30, etc.). Own `pms/requirements.txt` (flask, gunicorn). Test locally with Flask's test client; check every page renders and the edit form saves.
+- **T31 (by 12:15):** deploy to Render. The user must create the Render account and connect GitHub; ask them when ready, give them exact clicks. Report the public URL in `pms/REPORT_T31.md` and the reset token location (Render env var, never in git).
+
+## Your actions (Raphaël)
+- [ ] **Now:** tell S2 and S3 their new tasks (prompts in S1's chat message).
+- [ ] **Now:** create a free account on render.com (sign in with GitHub). S3 will guide the deploy.
+- [ ] 12:15 open the PMS URL and check it looks right.
+- [ ] 13:45 go / no-go on stretch goals.
+- [ ] 14:30 rehearse; 15:00 record video; 15:20 showcase entry; 15:45 submit.
