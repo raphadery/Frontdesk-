@@ -17,6 +17,7 @@ URLs:
 - **Reset demo** makes the console analyse E1–E5 in the background, one at a time. That takes about **4–5 min**.
 - E6 is not analysed in the background. It is kept for a live Analyse.
 - **On stage:** E1's approval card is already waiting. You edit or approve it, Apply runs live (~45–50 s), then you run E6 live.
+- **Parallel Applies:** you can approve E1–E3 back to back, and the three agents run at the same time. In T40b this passed 3/3, at about 45–48 s each.
 - **Showing the agent read the PMS:** E1's run card is titled **"1 · Read booking on arrival (read only)"** and has a **Full replay on H ↗** link. Open that replay instead of waiting for a live Analyse.
 
 ## Video: 60–90 s fallback cut
