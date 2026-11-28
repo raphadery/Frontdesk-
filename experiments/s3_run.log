@@ -1,0 +1,27 @@
+
+=== SW7 2AZ (h/web-surfer-flash) ===
+{
+  "postcode": "SW7 2AZ",
+  "agent": "h/web-surfer-flash",
+  "status": "exception",
+  "error": "AnswerValidationError: Final answer does not match CouncilForm: 1 validation error for CouncilForm\nblockers\n  Input should be a valid list [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+  "seconds": 186.9
+}
+
+=== E1 6AN (h/web-surfer-flash) ===
+{
+  "postcode": "E1 6AN",
+  "agent": "h/web-surfer-flash",
+  "status": "exception",
+  "error": "AnswerValidationError: Final answer does not match CouncilForm: 1 validation error for CouncilForm\nblockers\n  Input should be a valid list [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+  "seconds": 141.8
+}
+
+=== N1 9GU (h/web-surfer-flash) ===
+{
+  "postcode": "N1 9GU",
+  "agent": "h/web-surfer-flash",
+  "status": "exception",
+  "error": "AnswerValidationError: Final answer does not match CouncilForm: 2 validation errors for CouncilForm\nform_fields\n  Input should be a valid list [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type\nblockers\n  Input should be a valid list [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+  "seconds": 237.6
+}
