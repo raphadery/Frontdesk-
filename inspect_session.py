@@ -15,7 +15,7 @@ import httpx  # noqa: E402
 from dotenv import load_dotenv  # noqa: E402
 
 load_dotenv(".env")
-REGION = os.getenv("HAI_REGION", "us").lower()
+REGION = os.getenv("HAI_REGION", "eu").lower()
 API = ("https://agp.hcompany.ai" if REGION == "us" else "https://agp.eu.hcompany.ai") + "/api/v2"
 H = {"Authorization": f"Bearer {os.environ['HAI_API_KEY']}"}
 sid = sys.argv[1]

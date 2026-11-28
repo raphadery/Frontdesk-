@@ -18,7 +18,7 @@ from hai_agents import Client, HaiAgentsEnvironment
 
 load_dotenv()
 
-REGION = os.getenv("HAI_REGION", "us").lower()
+REGION = os.getenv("HAI_REGION", "eu").lower()
 ENV = HaiAgentsEnvironment.US if REGION == "us" else HaiAgentsEnvironment.EU
 API = f"{ENV.value}/api/v2"
 KEY = os.getenv("HAI_API_KEY")
@@ -47,6 +47,8 @@ result = client.run_session(
 )
 print("status:", result.status)
 print("answer:", result.answer)
-for attr in ("session_id", "id", "agent_view_url"):
-    if getattr(result, attr, None):
-        print(f"{attr}:", getattr(result, attr))
+sid = getattr(result, "id", None) or getattr(result, "session_id", None)
+if sid:
+    site = "platform.hcompany.ai" if REGION == "eu" else "platform.us.hcompany.ai"
+    print("session id:", sid)
+    print("watch/replay:", f"https://{site}/agents/sessions/{sid}")
