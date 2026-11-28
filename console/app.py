@@ -377,6 +377,17 @@ def _other_booking_writes(item: dict[str, Any], ref: str) -> list[str] | None:
     except Exception:  # noqa: BLE001
         return None
     since = run.started - 5  # small margin for clock skew
+    # T40: several Applies can run at once. A write that another email's approved Apply made to ITS booking, on a
+    # field the receptionist approved there, is not this run's doing. Anything else still counts.
+    expected: dict[str, set[str]] = {}
+    for other_item in EMAILS.values():
+        if other_item is item or not other_item.get("apply_run"):
+            continue
+        op = other_item.get("approved_plan") or {}
+        oref = str(op.get("booking_ref") or "").upper()
+        if oref:
+            expected.setdefault(oref, set()).update(
+                FIELD_ALIASES.get(_norm(c.get("field")), _norm(c.get("field"))) for c in op.get("changes") or [])
     hits: dict[str, set[str]] = {}
     for row in rows if isinstance(rows, list) else []:
         try:
@@ -384,8 +395,9 @@ def _other_booking_writes(item: dict[str, Any], ref: str) -> list[str] | None:
         except ValueError:
             continue
         other = str(row.get("ref") or "").upper()
-        if ts >= since and other and other != str(ref).upper():
-            hits.setdefault(other, set()).add(str(row.get("field")))
+        field = str(row.get("field"))
+        if ts >= since and other and other != str(ref).upper() and _norm(field) not in expected.get(other, set()):
+            hits.setdefault(other, set()).add(field)
     return [f"{k} changed ({', '.join(sorted(v))})" for k, v in sorted(hits.items())]
 
 
