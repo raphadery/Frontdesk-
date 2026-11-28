@@ -42,7 +42,7 @@ class Change(BaseModel):
     field: str
     current: Optional[str] = None
     proposed: str
-    reason: Optional[str] = None
+    reason: Optional[str]  # required but nullable: left optional, it came back empty in 4/6 T25 runs
 
 
 class Plan(BaseModel):
@@ -103,7 +103,7 @@ Plan rules:
 - booking_found: true if you opened the guest's booking, else false.
 - facts: short facts you checked, e.g. "Room 104 is Dirty, ready at 11:30". Always give at least the booking and what you checked.
 - changes: the edits the receptionist should make in the booking form. Use only these field names: {", ".join(FIELD_LABELS)}.
-  current = value now, proposed = new value. Checkboxes ({", ".join(sorted(CHECKBOXES))}): "Yes" or "No". ETA: HH:MM, 24h. Dates: YYYY-MM-DD.
+  current = value now, proposed = new value, reason = ALWAYS one short sentence on why (e.g. "Room 104 ready at 11:30"). Checkboxes ({", ".join(sorted(CHECKBOXES))}): "Yes" or "No". ETA: HH:MM, 24h. Dates: YYYY-MM-DD.
   Notes: proposed is the complete new Notes text (keep the existing text, add the new information at the end).
   A new arrival time from the guest ALWAYS gives two changes: ETA = that time, and a Notes line with the time and the reason
   (e.g. "Late arrival ~23:30, flight delayed."). If it is after reception closes, add the key-safe arrangement to that Notes line.
@@ -295,11 +295,16 @@ class HAgent:
 
     def _work(self, run: Run, prompt: str, schema: type[BaseModel], attempt: int = 1,
               start_url: str | None = None) -> None:
+        overrides: dict[str, Any] = {}
+        if start_url:
+            overrides["agent.environments[kind=web].start_url"] = start_url
+        if schema is ApplyResult:  # T25 trim 2: E1 Apply 3/3 green at low effort, ~43 s (Analyse/E6 stay default)
+            overrides["agent.reasoning_effort"] = "low"
         try:
             handle = self.client.start_session(
                 agent=H_MODEL, messages=prompt, answer_schema=schema,
                 max_time_s=MAX_TIME_S, max_steps=40,
-                overrides={"agent.environments[kind=web].start_url": start_url} if start_url else None,
+                overrides=overrides or None,
             )
         except Exception as exc:  # noqa: BLE001
             self._finish(run, "failed", error=f"could not start H session: {exc}")
@@ -355,6 +360,8 @@ class HAgent:
                 raw = answer.model_dump() if isinstance(answer, BaseModel) else answer
                 if schema is Plan and isinstance(raw, dict):  # required-but-nullable: a missing key means null
                     raw = {"booking_ref": None, "facts": None, "changes": None, **raw}
+                    if isinstance(raw.get("changes"), list):
+                        raw["changes"] = [{"reason": None, **c} if isinstance(c, dict) else c for c in raw["changes"]]
                 parsed = schema.model_validate(raw).model_dump()
                 if schema is Plan and attempt == 1 and _lazy_plan(parsed):
                     # T23: the flash model sometimes fills only the required fields (facts, changes, ref all null).
