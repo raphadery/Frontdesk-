@@ -54,6 +54,7 @@ Sessions 2 and 3 (S2, S3) only pick up tasks assigned to them below.
 | T10 | Console skeleton: FastAPI + index.html, 3-column layout, inbox from `console/data/emails.json`, mocked agent | S1 | console/ | ✅ done (mock mode works end to end) |
 | T11 | Analyse: session 1 (read only) → Plan schema → approval card | S1 | console/ | ✅ code done in `console/h_agent.py`; H plumbing tested live; real run waits for T31 URL |
 | T12 | Apply: session 2 with the approved changes | S1 | console/ | ✅ code done (same file); real run waits for T31 |
+| CP1 | **Checkpoint 1 passed 11:43**: real E1 on https://pitfielddesk.onrender.com: Analyse 52 s → plan ok → Apply 43 s → Verify ✅✅ | S1 | | ✅ |
 | T13 | Verify: compare PMS `/api/bookings/<ref>` with the plan, ✅/❌ | S1 | console/ | ✅ tested against real PMS JSON (scratch DB) |
 | T20 | Can `h/web-surfer-flash` find a booking and edit its notes in a public QloApps or HotelDruid demo? 2 runs each, nothing destructive | S2 | experiments/ | ready |
 | T21 | Write the 6 guest emails (SPEC §4) as `console/data/emails.json`: id, from_name, from_email, subject, body, booking_ref (or null), received_at | S2 | console/data/ only | ready |

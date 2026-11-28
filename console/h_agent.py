@@ -86,6 +86,7 @@ Steps:
 4. Answer with a plan.
 
 Plan rules:
+- booking_ref: the reference of the booking you found, e.g. "PH-1042" (null only if there is no booking).
 - facts: short facts you checked, e.g. "Room 104 is Dirty, ready at 11:30".
 - changes: the edits the receptionist should make in the booking form. Use only these field names: {", ".join(FIELD_LABELS)}.
   current = value now, proposed = new value. Checkboxes ({", ".join(sorted(CHECKBOXES))}): "Yes" or "No". ETA: HH:MM, 24h. Dates: YYYY-MM-DD.
@@ -116,8 +117,8 @@ The receptionist approved these changes. Make exactly these changes and nothing 
 1. Open {pms}/bookings/{ref}
 2. Make these changes:
 {chr(10).join(lines)}
-3. Do not change any other field. Do not open or edit any other booking.
-4. Click "Save booking".
+3. Do not change any other field. Do not open or edit any other booking. Do not press Enter in the fields.
+4. When all changes are made, click "Save booking" once.
 5. Check the result: a green "Booking saved" banner means success. A red "Booking NOT saved" banner lists errors: report them in problems.
 
 Answer: saved = true only if you saw the green "Booking saved" banner. applied = the changes you made, as "Field = value".

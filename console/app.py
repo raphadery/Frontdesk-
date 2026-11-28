@@ -145,6 +145,10 @@ def apply(email_id: str, body: ApprovedPlan) -> dict[str, Any]:
     if item["state"] != "awaiting_approval":
         raise HTTPException(409, f"email is {item['state']}, not awaiting approval")
     plan = body.model_dump()
+    plan["booking_ref"] = (plan.get("booking_ref") or (item["plan"] or {}).get("booking_ref")
+                           or item["email"].get("booking_ref"))
+    if plan.get("changes") and not plan["booking_ref"]:
+        raise HTTPException(422, "no booking reference: cannot apply changes")
     item["approved_plan"] = plan
     if not plan.get("changes"):  # nothing to change in the PMS: go straight to reply
         item["checks"] = []
@@ -191,6 +195,8 @@ def cancel_run(run_id: str) -> dict[str, Any]:
 def on_run_finished(item: dict[str, Any], run: Run) -> None:
     if run.kind == "analyse" and item["state"] == "analysing":
         if run.status == "done" and run.result:
+            if not run.result.get("booking_ref"):  # agents sometimes leave it null
+                run.result["booking_ref"] = item["email"].get("booking_ref")
             item["plan"] = run.result
             set_state(item, "needs_human" if run.result.get("needs_human") else "awaiting_approval")
         else:
