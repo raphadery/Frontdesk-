@@ -122,13 +122,19 @@ Plan rules:
 
 
 RETRY_NOTE = """
-IMPORTANT: a previous attempt answered with facts = null and changes = null. Fill EVERY field of the answer:
-booking_ref, facts (what you checked) and changes (the booking edits for this request), unless needs_human is true.
+IMPORTANT: a previous attempt proposed NO change to the booking (changes = null). Check again.
+If the guest asks for anything a booking field records (arrival time, dates, guests, a checkbox, or something for the
+team to know such as an allergy, a dietary need or an occasion, which goes in Notes), changes MUST contain it.
+changes = null only if nothing recordable was asked, the room is not free for an extra night, or needs_human is true.
+The draft_reply must not say anything was noted or changed unless that change is in changes.
+Fill EVERY field of the answer: booking_ref, facts (what you checked) and changes.
 """
 
 
 def _lazy_plan(p: dict[str, Any]) -> bool:
-    return not p.get("needs_human") and not p.get("facts") and not p.get("changes")
+    """No change proposed and no human needed: worth one more look (T23 empty plans; 13:30 rehearsal: E5 had facts and
+    a reply saying "I have made a note", but changes = null). A legitimate no-change plan just comes back the same."""
+    return not p.get("needs_human") and not p.get("changes")
 
 
 def valid_ref(v: Any) -> Optional[str]:
@@ -366,7 +372,7 @@ class HAgent:
                 if schema is Plan and attempt == 1 and _lazy_plan(parsed):
                     # T23: the flash model sometimes fills only the required fields (facts, changes, ref all null).
                     self._end(handle)
-                    self._add_step(run, "The answer had no facts and no changes: asking the agent again")
+                    self._add_step(run, "The plan proposed no change: asking the agent to check again")
                     self._work(run, prompt + RETRY_NOTE, schema, attempt=2, start_url=start_url)
                     return
                 self._add_step(run, "Done")
