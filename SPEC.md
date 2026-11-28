@@ -142,20 +142,20 @@ Agent: `h/web-surfer-flash`. Switch to `h/web-surfer-pro` only if success < 4/5 
 | Agent View link needs login | Open it on the laptop already signed in to platform.hcompany.ai |
 
 ## 10. Pitch (3 min)
-1. **0:00 Story (30 s):** "My sister trained at Institut Lyfe, formerly Paul Bocuse, one of the best hospitality schools in the world, and worked in hotels in Évian. Every day: the same guest emails, find the booking, check the room, edit it, reply…" (Use her real numbers: see §12.)
+1. **0:00 Story (30 s):** "My sister trained at Institut Lyfe, formerly Paul Bocuse, one of the best hospitality schools in the world, and worked in hotels in Évian. Every day: the same guest emails, find the booking, check the room, edit it, reply…" (Use her real numbers: see §11.)
 2. **0:30 Problem (20 s):** independent hotels have no API, so integrations skip them.
 3. **0:50 Live demo (80 s):** E1 Dupont, live. Show the agent clicking in the PMS, then the approval card, Approve, verified ✅.
 4. **2:10 Safety (20 s):** E6 refund → "needs a human", no change made.
 5. **2:30 Impact + vision (30 s):** minutes saved per email × emails per day; works on any PMS because it uses the screen (QloApps clip if done).
 
-## 12. Ask the sister (real data for the pitch and Q&A)
+## 11. Ask the sister (real data for the pitch and Q&A)
 1. How many guest emails per day did reception handle, and how long did each take?
 2. What were the 5 most common requests?
 3. Which booking software did the hotels use (Opera, Mews, Protel, something older)? Did it have an API?
 4. What would she never let an agent do alone?
 5. Would she use this? Can we quote her?
 
-## 11. Submission checklist (by 15:45)
+## 12. Submission checklist (by 15:45)
 - [ ] ~100-word description + customer frustration (draft in README)
 - [ ] Repo public, or shared with judges
 - [ ] Live product link (deployed console + PMS)
