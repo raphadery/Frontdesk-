@@ -94,7 +94,7 @@ E6 is the one live Analyse: about 40–50 s of agent time (it runs at the defaul
 | **Apply shows a ❌** | "Send reply" is disabled | "The check caught it. It won't let me send a reply that promises something the PMS doesn't show." Click **Run again**. |
 | **Console asleep / 502** | Spinner for 30–60 s | Wait. It's Render waking up. This is why you ping it 2 min before. If it was restarted, its state was reset and pre-analyse starts again (~4–5 min). **A restart does not reset the PMS:** if PH-1042 was already changed, the new E1 plan may propose nothing. So still click **Reset demo** at least 6 min before going on, even right after a restart. If that won't finish in time, use "E1 not pre-analysed yet". |
 | **Wrong booking edited** (never seen with a valid ref; seen once in T22 with a null ref, now blocked by the console's guard) | — | Don't improvise. Use the replay/video. Afterwards, Reset demo. |
-| **Total loss** (network down) | — | Pre-recorded video. Then show the replay links on H, which are recorded sessions, so they work as long as platform.hcompany.ai is reachable. |
+| **Total loss** (network down) | — | The demo video, https://youtu.be/W4p-y2jJZuY (4 min, real speed, no cuts; open it in a tab before going on stage). Then show the replay links on H, which are recorded sessions, so they work as long as platform.hcompany.ai is reachable. |
 
 **Replay links to keep in the fallback tab:**
 - E1 good Apply runs (CP2, deployed console, Verify green): https://platform.hcompany.ai/agents/sessions/aac2c311-c4eb-4cca-9b1b-276c9fd07edc · https://platform.hcompany.ai/agents/sessions/ce062fb1-8a6a-4640-8c48-86f95324d8af
