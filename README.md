@@ -14,7 +14,7 @@ Xenia reads each guest email and uses an H agent to look up the booking in the h
 ## Links
 - Live product: https://frontdesk-console.onrender.com (login required; judges have the credentials)
 - Demo booking system (PitfieldDesk): https://pitfielddesk.onrender.com
-- Demo video: TBD
+- Demo video (4 min, real speed): https://youtu.be/W4p-y2jJZuY
 - Showcase: TBD
 
 ## How it works
