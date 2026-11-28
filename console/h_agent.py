@@ -67,7 +67,8 @@ class ApplyResult(BaseModel):
 # ---------------------------------------------------------------- prompts
 def analyse_prompt(pms: str, email: dict[str, Any]) -> str:
     ref = email.get("booking_ref")
-    find = (f"Open the booking directly: {pms}/bookings/{ref}" if ref else
+    find = (f"The browser already shows the booking page {pms}/bookings/{ref} "
+            f"(only if it does not, open that URL)" if ref else
             f"The guest gave no booking reference. Search for it: {pms}/bookings?q=<guest surname>, "
             f"then open the matching booking. If there is no booking, say booking_found = false.")
     return f"""You help the reception team of {HOTEL}. Their booking system is PitfieldDesk at {pms}
@@ -153,7 +154,7 @@ def apply_prompt(pms: str, plan: dict[str, Any]) -> str:
     return f"""You update a booking for the reception team of {HOTEL} in their booking system PitfieldDesk.
 The receptionist approved these changes. Make exactly these changes and nothing else.
 
-1. Open {pms}/bookings/{ref}
+1. The browser already shows {pms}/bookings/{ref} (only if it does not, open that URL).
    If that page shows no booking, STOP: answer saved = false with the problem. Never search for or open another booking.
 2. Make these changes:
 {chr(10).join(lines)}
@@ -242,8 +243,12 @@ class HAgent:
             except ValueError as exc:
                 run.status, run.error, run.finished = "failed", str(exc), time.time()
                 return run
+        # T25: open the browser straight on the booking page (E1 Apply 52/56 s -> 48-52 s)
+        ref = valid_ref(email.get("booking_ref")) if kind == "analyse" else valid_ref((plan or {}).get("booking_ref"))
+        start_url = f"{self.pms}/bookings/{ref}" if ref else None
         run.steps = [{"i": 0, "text": "Starting an H agent session…"}]
-        threading.Thread(target=self._work, args=(run, prompt, schema), daemon=True).start()
+        threading.Thread(target=self._work, args=(run, prompt, schema), kwargs={"start_url": start_url},
+                         daemon=True).start()
         return run
 
     def poll(self, run: Run) -> Run:  # the worker thread updates the run
@@ -288,11 +293,13 @@ class HAgent:
         run.result, run.error, run.finished = result, error, time.time()
         run.status = status
 
-    def _work(self, run: Run, prompt: str, schema: type[BaseModel], attempt: int = 1) -> None:
+    def _work(self, run: Run, prompt: str, schema: type[BaseModel], attempt: int = 1,
+              start_url: str | None = None) -> None:
         try:
             handle = self.client.start_session(
                 agent=H_MODEL, messages=prompt, answer_schema=schema,
                 max_time_s=MAX_TIME_S, max_steps=40,
+                overrides={"agent.environments[kind=web].start_url": start_url} if start_url else None,
             )
         except Exception as exc:  # noqa: BLE001
             self._finish(run, "failed", error=f"could not start H session: {exc}")
@@ -353,7 +360,7 @@ class HAgent:
                     # T23: the flash model sometimes fills only the required fields (facts, changes, ref all null).
                     self._end(handle)
                     self._add_step(run, "The answer had no facts and no changes: asking the agent again")
-                    self._work(run, prompt + RETRY_NOTE, schema, attempt=2)
+                    self._work(run, prompt + RETRY_NOTE, schema, attempt=2, start_url=start_url)
                     return
                 self._add_step(run, "Done")
                 self._finish(run, "done", result=parsed)
