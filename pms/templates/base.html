@@ -25,6 +25,8 @@ legend { font-weight: bold; }
 input[type=text], input[type=number], select, textarea { font-family: inherit; font-size: 12px; border: 2px inset #fff; padding: 2px; background: #fff; }
 button, input[type=submit] { font-family: inherit; font-size: 12px; background: #ece9d8; border: 2px outset #fff; padding: 2px 12px; cursor: pointer; }
 .ok { background: #cfc; border: 1px solid #080; color: #050; padding: 6px 10px; margin-bottom: 10px; font-weight: bold; }
+.ok ul { margin: 4px 0 0; font-weight: normal; }
+.changed { background: #ffff99 !important; outline: 2px solid #e0b000; }
 .err { background: #fcc; border: 1px solid #a00; color: #600; padding: 6px 10px; margin-bottom: 10px; }
 .st-Dirty { color: #a00; font-weight: bold; } .st-Clean { color: #060; } .st-Inspected { color: #060; font-weight: bold; }
 .st-Occupied { color: #00a; } .muted { color: #666; } a { color: #0a246a; }
@@ -39,6 +41,7 @@ button, input[type=submit] { font-family: inherit; font-size: 12px; background: 
   <a href="/bookings" {% if request.path.startswith('/bookings') %}class="on"{% endif %}>Bookings</a>
   <a href="/rooms" {% if request.path == '/rooms' %}class="on"{% endif %}>Rooms</a>
   <a href="/availability" {% if request.path == '/availability' %}class="on"{% endif %}>Availability</a>
+  <a href="/audit" {% if request.path == '/audit' %}class="on"{% endif %}>Change log</a>
 </div>
 <div id="main">
 {% block body %}{% endblock %}

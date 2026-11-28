@@ -57,6 +57,20 @@ b2 = c.get("/api/bookings/PH-1042").json
 assert b2["eta"] == "11:30" and b2["early_check_in"] is True and b2["notes"] == "Anniversary", b2
 audit = c.get("/api/audit?since=2000-01-01").json
 assert {a["field"] for a in audit} == {"eta", "early_check_in", "notes"}, audit
+html = r.data.decode()
+assert "3 changes" in html and "ETA: 15:00 &rarr; <b>11:30</b>" in html and "Early check-in: No &rarr; <b>Yes</b>" in html, html
+assert html.count('class="changed"') == 3
+assert "Anniversary" in c.get("/audit").data.decode()
+assert len(c.get("/api/audit?ref=ph-1042").json) == 3 and c.get("/api/audit?ref=PH-1057").json == []
+# saving again with nothing changed
+r = c.post("/bookings/PH-1042", data=form_of(c.get("/api/bookings/PH-1042").json), follow_redirects=True)
+assert b"Booking saved (no changes)" in r.data
+
+# search: titles ignored, every word must match
+assert b"PH-1048" in c.get("/bookings?q=Mr+Okafor").data
+assert b"PH-1048" in c.get("/bookings?q=Daniel+Okafor").data
+assert b"No bookings found" in c.get("/bookings?q=Daniel+Novak").data
+assert c.get("/favicon.ico").status_code == 204
 
 # E3: children + cot
 b = c.get("/api/bookings/PH-1057").json

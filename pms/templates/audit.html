@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Change log{% endblock %}
+{% block body %}
+<h1>Change log (all booking edits, newest first)</h1>
+<table class="grid"><tr><th>Time (UTC)</th><th>Booking</th><th>Field</th><th>Old value</th><th>New value</th></tr>
+{% for e in entries %}<tr><td>{{ e.time }}</td><td><a href="/bookings/{{ e.ref }}">{{ e.ref }}</a></td><td>{{ e.label }}</td><td>{{ e.old }}</td><td><b>{{ e.new }}</b></td></tr>
+{% else %}<tr><td colspan="5" class="muted">No changes since the last reset.</td></tr>{% endfor %}
+</table>
+{% endblock %}

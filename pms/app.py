@@ -24,6 +24,10 @@ TODAY = date.fromisoformat(os.getenv("PMS_TODAY", seed.TODAY))
 ROOM_TYPES = ["Double", "Twin", "Family"]
 FLAGS = [("early_check_in", "Early check-in"), ("late_checkout", "Late checkout"),
          ("cot", "Cot"), ("extra_bed", "Extra bed")]
+LABELS = {"guest_name": "Guest name", "email": "Email", "phone": "Phone", "adults": "Adults", "children": "Children",
+          "room_type": "Room type", "room_no": "Room no.", "arrival_date": "Arrival date",
+          "departure_date": "Departure date", "eta": "ETA", "notes": "Notes", **dict(FLAGS)}
+TITLES = {"mr", "mrs", "ms", "miss", "dr", "mx", "prof", "sir", "madam"}
 EDITABLE = ["guest_name", "email", "phone", "adults", "children", "room_type", "room_no",
             "arrival_date", "departure_date", "eta", "notes"] + [k for k, _ in FLAGS]
 
@@ -98,12 +102,27 @@ def home():
 @app.get("/bookings")
 def bookings():
     q = (request.args.get("q") or "").strip()
-    sql, args = "SELECT * FROM bookings", ()
-    if q:
-        sql += " WHERE ref LIKE ? OR guest_name LIKE ? OR email LIKE ?"
-        args = (f"%{q}%",) * 3
+    # Every word must match ref, name or email; titles are ignored ("Mr Okafor" finds Daniel Okafor).
+    words = [w for w in re.split(r"[\s,]+", q) if w and w.lower().rstrip(".") not in TITLES]
+    sql, args = "SELECT * FROM bookings", []
+    if words:
+        sql += " WHERE " + " AND ".join("(ref LIKE ? OR guest_name LIKE ? OR email LIKE ?)" for _ in words)
+        for w in words:
+            args += [f"%{w}%"] * 3
     rows = db().execute(sql + " ORDER BY arrival_date, ref", args).fetchall()
     return render_template("bookings.html", rows=[booking_dict(r) for r in rows], q=q)
+
+
+def last_save(ref: str, stamp: str) -> list[dict]:
+    rows = db().execute("SELECT field, old, new FROM audit WHERE ref=? AND ts=? ORDER BY id", (ref, stamp)).fetchall()
+    return [{"key": r["field"], "label": LABELS.get(r["field"], r["field"]),
+             "old": pretty(r["field"], r["old"]), "new": pretty(r["field"], r["new"])} for r in rows]
+
+
+def pretty(field: str, value: str | None) -> str:
+    if field in dict(FLAGS):
+        return "Yes" if value == "1" else "No"
+    return value if value not in (None, "") else "(empty)"
 
 
 @app.get("/bookings/<ref>")
@@ -111,7 +130,10 @@ def booking(ref):
     b = get_booking(ref)
     if not b:
         return render_template("not_found.html", ref=ref), 404
-    return render_template("booking.html", b=b, saved=request.args.get("saved") == "1",
+    stamp = request.args.get("saved") or ""
+    changes = last_save(b["ref"], stamp) if stamp else []
+    return render_template("booking.html", b=b, saved=bool(stamp), changes=changes,
+                           changed={c["key"] for c in changes},
                            errors=[], room_types=ROOM_TYPES, flags=FLAGS, rooms=all_rooms())
 
 
@@ -172,9 +194,9 @@ def save_booking(ref):
         shown = {**b, **new}
         for k, _ in FLAGS:
             shown[k] = bool(new[k])
-        return render_template("booking.html", b=shown, saved=False, errors=errors,
+        return render_template("booking.html", b=shown, saved=False, errors=errors, changes=[], changed=set(),
                                room_types=ROOM_TYPES, flags=FLAGS, rooms=all_rooms()), 400
-    stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    stamp = datetime.now(timezone.utc).isoformat(timespec="microseconds")  # unique per save
     conn = db()
     for k in EDITABLE:
         old = int(b[k]) if isinstance(b[k], bool) else b[k]
@@ -184,7 +206,20 @@ def save_booking(ref):
     conn.execute(f"UPDATE bookings SET {', '.join(f'{k}=?' for k in EDITABLE)} WHERE ref=?",
                  [new[k] for k in EDITABLE] + [b["ref"]])
     conn.commit()
-    return redirect(url_for("booking", ref=b["ref"], saved=1))
+    return redirect(url_for("booking", ref=b["ref"], saved=stamp))
+
+
+@app.get("/audit")
+def audit_page():
+    rows = db().execute("SELECT * FROM audit ORDER BY id DESC LIMIT 200").fetchall()
+    entries = [{"time": r["ts"][11:19], "ref": r["ref"], "label": LABELS.get(r["field"], r["field"]),
+                "old": pretty(r["field"], r["old"]), "new": pretty(r["field"], r["new"])} for r in rows]
+    return render_template("audit.html", entries=entries)
+
+
+@app.get("/favicon.ico")
+def favicon():
+    return "", 204
 
 
 @app.get("/rooms")
@@ -232,7 +267,11 @@ def api_rooms():
 @app.get("/api/audit")
 def api_audit():
     since = request.args.get("since") or ""
-    rows = db().execute("SELECT ts, ref, field, old, new FROM audit WHERE ts >= ? ORDER BY id", (since,)).fetchall()
+    ref = (request.args.get("ref") or "").strip().upper()
+    sql, args = "SELECT ts, ref, field, old, new FROM audit WHERE ts >= ?", [since]
+    if ref:
+        sql, args = sql + " AND upper(ref) = ?", args + [ref]
+    rows = db().execute(sql + " ORDER BY id", args).fetchall()
     return jsonify([dict(r) for r in rows])
 
 
