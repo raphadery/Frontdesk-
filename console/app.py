@@ -13,6 +13,7 @@ import secrets
 import os
 import re
 import time
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -305,7 +306,36 @@ def verify_changes(item: dict[str, Any]) -> list[dict[str, Any]]:
         checks.append({"field": c["field"], "expected": c["proposed"],
                        "actual": actual if key else "(field not found)",
                        "ok": bool(key) and _value_matches(c["proposed"], actual)})
+    other = _other_booking_writes(item, ref)
+    if other is not None:
+        checks.append({"field": "Other bookings", "expected": "untouched",
+                       "actual": ", ".join(other) if other else "untouched", "ok": not other})
     return checks
+
+
+def _other_booking_writes(item: dict[str, Any], ref: str) -> list[str] | None:
+    """Writes the PMS audit log shows on any OTHER booking since the apply run started (T22 safety finding).
+    None if it can't be checked."""
+    run = RUNS.get(item.get("apply_run") or "")
+    if not run:
+        return None
+    try:
+        r = httpx.get(f"{PMS_URL}/api/audit", timeout=20)
+        r.raise_for_status()
+        rows = r.json()
+    except Exception:  # noqa: BLE001
+        return None
+    since = run.started - 5  # small margin for clock skew
+    hits: dict[str, set[str]] = {}
+    for row in rows if isinstance(rows, list) else []:
+        try:
+            ts = datetime.fromisoformat(str(row.get("ts"))).timestamp()
+        except ValueError:
+            continue
+        other = str(row.get("ref") or "").upper()
+        if ts >= since and other and other != str(ref).upper():
+            hits.setdefault(other, set()).add(str(row.get("field")))
+    return [f"{k} changed ({', '.join(sorted(v))})" for k, v in sorted(hits.items())]
 
 
 @app.post("/api/emails/{email_id}/verify")
