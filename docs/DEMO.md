@@ -19,11 +19,19 @@ URLs:
 - **On stage:** E1's approval card is already waiting. You edit or approve it, Apply runs live (~45–50 s), then you run E6 live.
 - **Showing the agent read the PMS:** E1's run card is titled **"1 · Read booking on arrival (read only)"** and has a **Full replay on H ↗** link. Open that replay instead of waiting for a live Analyse.
 
-## Video (assumption until the organisers confirm: 3 min pitch, 2–3 min video)
-- Record one clean E1 run (Analyse → approve → Apply → ✓ verified → Send reply) and one E6 run, at 125% zoom.
-- Keep the clicks and results at real speed. Speed up only the waiting parts (agent steps, page loads), and put a label on screen for the whole sped-up stretch: **"sped up ×N"**, with the real N (e.g. ~25 s of browser start at ×8 → about 3 s).
-- Show the real total once ("real time: Apply ~50 s"), so nobody thinks the video hides how long it takes.
-- Rough cut for 2–3 min: problem 20 s · E1 Analyse (sped up) 20 s · approval card at real speed 25 s · Apply (sped up) 15 s · verify + reply 15 s · E6 needs-human 25 s · HotelDruid replay 15 s · close 15 s.
+## Video: 60–90 s fallback cut
+The organisers set no length. The submit page asks for a short demo video in case the live demo misbehaves. So this video is the **fallback for the live demo, not the pitch**: no story, no problem slide, just the product working.
+- Record at 125% zoom, after **Reset demo**, so E1's card is already waiting (pre-analysed).
+- Keep the clicks and results at real speed. Speed up only the waiting parts (agent steps, page loads), and put a label on screen for the whole sped-up stretch: **"sped up ×N"**, with the real N.
+- Cut (~75 s):
+  1. **E1 approval card, real speed (~15 s):** Claire's email, then the proposed changes (ETA 11:30, Early check-in, note) with their reasons.
+  2. **Approve & apply (~3 s):** the click.
+  3. **Apply, sped up ×4 (~12 s):** the agent typing in the PMS. Label "sped up ×4".
+  4. **✓ All changes verified, then the reply sent, real speed (~10 s).**
+  5. **E6 → needs a human, sped up (~12 s):** Martin's refund email, then "non-refundable", then needs a human, nothing changed. Label "sped up ×N".
+  6. **HotelDruid (~10 s):** the T39 replay (`experiments/REPORT_T39.md` has the clip timestamps), with the caption "Same agent on HotelDruid, a real hotel system we didn't build. Checked by code."
+  7. **One "real time" line (~5 s), on screen:** "Real time: Apply ~50 s · E6 ~35 s · HotelDruid 73 s." These are the rehearsal and T39 figures.
+- Without it, people would think the video hides how long a run takes, so keep step 7.
 
 ---
 

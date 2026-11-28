@@ -2,15 +2,13 @@
 
 The script follows the timings in SPEC §10. The live demo clicks are in `docs/DEMO.md`. Words in *italics* are stage directions.
 
-`TODO(sister)` marks numbers that wait for her answers (SPEC §11). Until then, say the hedged version given next to it. Don't invent a figure.
-
 ---
 
 ### 0:00 Story (30 s)
 > Claire emails a small hotel: "It's our anniversary, can we check in early?" Nobody replies until evening. She arrives at 11, and nobody at the desk knows she asked.
 > Her request didn't get lost because people don't care. It got lost because someone has to retype every email into the booking software by hand.
 > My sister did that job, at the front desk of independent hotels in Évian. Every day: "Can we check in early?", "Our flight's late", "Can we add a cot?". Open the software, find the booking, check housekeeping, change two fields, write back.
-> `TODO(sister)`: "She told me it was N emails a day and about M minutes each." *Until she answers, say:* "Dozens a day, a few minutes each."
+> Dozens a day, a few minutes each.
 
 ### 0:30 Problem (20 s)
 > Our customer is the independent hotel. Its booking software has no API, or one only big chains can pay for, so every integration tool skips it.
@@ -36,7 +34,7 @@ The script follows the timings in SPEC §10. The live demo clicks are in `docs/D
 > The agent reads the booking, sees "non-refundable", and stops: needs a human. It changed nothing, and it drafts a holding reply.
 
 ### 2:30 Impact + vision (30 s)
-> `TODO(sister)`: "N emails a day × M minutes is H hours of a receptionist's day." *Until then:* "That's hours of a receptionist's day, given back to the guests in front of them."
+> That's hours of a receptionist's day, given back to the guests in front of them.
 > And because it works through the screen, it isn't tied to our demo system. Here's the same agent, with the same instructions, in HotelDruid, a real open-source hotel system we didn't build. *(Show the ~20 s T39 clip.)* Note saved, old comment kept, checked by code, in about 70 seconds. Any booking software a person can use, Frontdesk can use.
 > Frontdesk: guest emails in, booking changes made, and the receptionist stays in charge.
 
@@ -54,7 +52,7 @@ All of these come from `experiments/REPORT_T22.md` (T22 + T23), `REPORT_T25.md`,
 - **"What if it gets it wrong?"** Nothing changes until a person approves. Every proposed field is shown as now → proposed with a reason, and it's editable. After Apply, the console reads the PMS back and marks each field ✅ or ❌. It won't let you send a reply if a field failed.
 - **"Why not just use the PMS API?"** Most independent hotels don't have one, or it costs more than the hotel. The screen is the one interface every PMS has.
 - **"Why not use OPERA's API?"** It exists (Oracle's integration platform, OHIP). But connecting a hotel to it is an integration project, with fees for each hotel. Frontdesk works on day one through the screen the receptionist already uses. It also works on the older PMSs many independents run (HotelDruid replay). *Don't claim we ran on OPERA: we didn't. Don't quote OHIP prices either: we haven't checked them.*
-- **"Is it slow?"** The reading happens in the background when the email arrives, so the receptionist doesn't wait for it. After they approve, Apply takes under a minute, and they don't have to watch it. The receptionist spends ~10 seconds approving instead of ~M minutes doing it. `TODO(sister)` for M.
+- **"Is it slow?"** The reading happens in the background when the email arrives, so the receptionist doesn't wait for it. After they approve, Apply takes under a minute, and they don't have to watch it. The receptionist spends ~10 seconds approving instead of a few minutes doing it.
 - **"How do I know what the agent did?"** Every run has a **Full replay on H ↗** link. On E1, the "1 · Read booking on arrival" card shows it reading the PMS, read only, before anyone approved anything.
 - **"What about privacy / guest data?"** The agent only sees what a receptionist would see, in the hotel's own system. Nothing is sent to the guest without approval.
 - **"Does it work on other PMSs?"** Yes: HotelDruid replays (3/3). Adding a PMS means describing its screens in the prompt, not writing an integration.
