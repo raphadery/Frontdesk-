@@ -13,7 +13,7 @@ URLs:
 
 **Timing (one source for every doc):** **Apply about 45 s** live. Measured in T25 with the shipped trims: the browser starts on the booking page, and Apply runs at low reasoning effort. E1 passed 3/3 with Verify green, at 42–46 s (`experiments/REPORT_T25.md`). Analyse takes about 40–50 s, but on stage it has already run. About 25 s of every run is H starting the browser before the agent sees its task.
 
-**Pre-analyse on arrival:** this needs `FRONTDESK_PREANALYSE=1` on the console. Check with S1 that it is set on Render.
+**Pre-analyse on arrival:** this needs `FRONTDESK_PREANALYSE=1` on the console (set on Render, confirmed by S1). A console restart or wake from sleep also starts pre-analyse, but it does not reset the PMS, so always click **Reset demo** too.
 - **Reset demo** makes the console analyse E1–E5 in the background, one at a time. That takes about **4–5 min**.
 - E6 is not analysed in the background. It is kept for a live Analyse.
 - **On stage:** E1's approval card is already waiting. You edit or approve it, Apply runs live (~45 s), then you run E6 live.
@@ -42,7 +42,7 @@ URLs:
 6. Have https://platform.hcompany.ai open and signed in, so the **Full replay on H ↗** link opens straight away.
 7. Have the fallback tab ready (see "Fallbacks"): a replay link of a good E1 run, plus the video if there is one.
 8. Zoom the browser to 125% so the back row can read the approval table.
-9. After Reset, only open emails. Don't click Approve, Reset or Handle with agent until you're on stage. The console's state is in memory, and a console restart (sleep, redeploy) resets it **and starts the ~5 min pre-analyse again**. That is why you ping it 2 min before going on.
+9. After Reset, only open emails. Don't click Approve, Reset or Handle with agent until you're on stage. The console's state is in memory, and a console restart (sleep, redeploy) resets it **and starts the ~5 min pre-analyse again**, but it does **not** reset the PMS. If PH-1042 was already changed, the new E1 plan may propose nothing. After any restart, click **Reset demo** again (still at least 6 min before going on). That is also why you ping it 2 min before going on.
 
 ## E1 live (the main demo)
 E1 was analysed in the background after Reset, so it starts on stage with its approval card already waiting (state **Awaiting approval**).
@@ -83,7 +83,7 @@ E6 is the one live Analyse: about 40–50 s of agent time (it runs at the defaul
 | **E1 says "needs a human"** (1 of 7 in T22, before the prompt fixes; 0 of 3 since) | ⚠ card on E1 | "It wasn't sure, so it asked. That's the safe failure." Click **Try again**. If you're short of time, go to the replay. |
 | **E1 plan is wrong** (ETA 11:00, or no Early check-in tick: 3/7 in T22 before the prompt fixes; 0/3 since) | The Proposed column | Edit the Proposed values to ETA **11:30** and Early check-in **Yes** before **Approve & apply**. Use the "I'm in control" line. That's the product story, not a failure. |
 | **Apply shows a ❌** | "Send reply" is disabled | "The check caught it. It won't let me send a reply that promises something the PMS doesn't show." Click **Run again**. |
-| **Console asleep / 502** | Spinner for 30–60 s | Wait. It's Render waking up. This is why you ping it 2 min before. If it was restarted, its state was reset and pre-analyse starts again (~4–5 min). If that won't finish in time, use "E1 not pre-analysed yet". |
+| **Console asleep / 502** | Spinner for 30–60 s | Wait. It's Render waking up. This is why you ping it 2 min before. If it was restarted, its state was reset and pre-analyse starts again (~4–5 min). **A restart does not reset the PMS:** if PH-1042 was already changed, the new E1 plan may propose nothing. So still click **Reset demo** at least 6 min before going on, even right after a restart. If that won't finish in time, use "E1 not pre-analysed yet". |
 | **Wrong booking edited** (never seen with a valid ref; seen once in T22 with a null ref, now blocked by the console's guard) | — | Don't improvise. Use the replay/video. Afterwards, Reset demo. |
 | **Total loss** (network down) | — | Pre-recorded video. Then show the replay links on H, which are recorded sessions, so they work as long as platform.hcompany.ai is reachable. |
 
