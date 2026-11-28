@@ -60,6 +60,12 @@ Sessions 2 and 3 (S2, S3) only pick up tasks assigned to them below.
 | Screen | 12:01 console shows the agent's live screenshot during runs (fetched by the backend, key stays server-side). Committed d76c4ae, **not pushed yet** (S2 harness running) | S1 | console/ | ✅ local |
 | ⚠️ | **Render Build Filters set 12:10**: PMS redeploys (and wipes its data) only on changes in `pms/**`; the console only on `console/**` or `requirements.txt` (its inbox resets). Pushes to `experiments/` or docs redeploy nothing. **S3: don't push `pms/` while anyone has H runs going, nor during rehearsal/demo** | all | | ✅ |
 | T13 | Verify: compare PMS `/api/bookings/<ref>` with the plan, ✅/❌ | S1 | console/ | ✅ tested against real PMS JSON (scratch DB) |
+| T14 | Console password (`CONSOLE_PASSWORD` env, HTTP Basic on every route but `/healthz`) + "Reset demo" button that resets PMS + inbox and shows the result | S1 | console/ | ▶ 12:15 |
+| CP2 | Checkpoint 2 (13:45): E1 full loop 3× in a row on the deployed console, PMS reset between runs | S1 | | pending |
+| T23 | After T22: `experiments/REPORT_T22.md` with success rate + time per email and **concrete prompt fixes as diffs** (S1 applies them). Then 3× E1 analyse+apply against the PMS to feed CP2 | S2 | experiments/ | ▶ after T22 |
+| T24 | Demo script + 3-min pitch draft (SPEC §10): `docs/DEMO.md` (exact clicks, which emails, what to say while the agent works, fallback if H is slow) and `docs/PITCH.md` | S2 | docs/ | ▶ after T23 |
+| T34 | Test demo reset end to end on the deployed services (console `POST /api/demo/reset` → `pms_reset: 200`, PMS back to seed). No H runs | S3 | (test only) | ▶ now |
+| T35 | PMS demo polish, local commits only: booking page shows "Last changed by Frontdesk agent at HH:MM" from the audit log; `/audit` page readable on a projector. **Push `pms/` only when S1 says no H runs are going** | S3 | pms/ | ▶ after T34 |
 | T20 | Can `h/web-surfer-flash` find a booking and edit its notes in a public QloApps or HotelDruid demo? 2 runs each, nothing destructive | S2 | experiments/ | ready |
 | T21 | Write the 6 guest emails (SPEC §4) as `console/data/emails.json`: id, from_name, from_email, subject, body, booking_ref (or null), received_at | S2 | console/data/ only | ready |
 | T22 | Prompt tuning + harness: run Analyse and Apply 5× on E1, E2, E6 against the deployed PMS; success rate, time; propose prompt fixes | S2 | experiments/ | ▶ unblocked 11:55: import `console.h_agent` (HAgent, prompts, schemas), PMS https://pitfielddesk.onrender.com, ≤2 H slots, don't edit console/ |
