@@ -63,10 +63,10 @@ assert html.count('class="changed"') == 3
 assert "Anniversary" in c.get("/audit").data.decode()
 # T35: "Last changed by" line, on a plain GET too; absent on an untouched booking
 plain = c.get("/bookings/PH-1042").data.decode()
-assert 'id="last-changed"' in plain and "Last changed by <b>Frontdesk agent</b> at <b>" in plain and "(3 fields)" in plain, plain
+assert 'id="last-changed"' in plain and "Last changed by <b>Xenia agent</b> at <b>" in plain and "(3 fields)" in plain, plain
 assert 'id="last-changed"' not in c.get("/bookings/PH-1063").data.decode()
 audit_html = c.get("/audit").data.decode()
-assert "by Frontdesk agent" in audit_html and "Claire Dupont" in audit_html and 'http-equiv="refresh"' in audit_html
+assert "by Xenia agent" in audit_html and "Claire Dupont" in audit_html and 'http-equiv="refresh"' in audit_html
 assert audit_html.count('class="save') == 1 and audit_html.count('class="f"') == 3
 assert len(c.get("/api/audit?ref=ph-1042").json) == 3 and c.get("/api/audit?ref=PH-1057").json == []
 # saving again with nothing changed

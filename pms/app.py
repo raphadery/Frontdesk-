@@ -1,7 +1,7 @@
 """PitfieldDesk v3.2: a stand-in for an old hotel PMS (The Pitfield, London N1).
 
 Plain server-rendered HTML forms, no JavaScript, so a computer-use agent can drive it.
-JSON API under /api/ is for the Frontdesk console only (verify, audit, reset).
+JSON API under /api/ is for the Xenia console only (verify, audit, reset).
 
 Run locally:  .venv\\Scripts\\python pms\\app.py        (http://127.0.0.1:5001)
 Production:   gunicorn app:app   (root dir pms/, env RESET_TOKEN)
@@ -27,7 +27,7 @@ FLAGS = [("early_check_in", "Early check-in"), ("late_checkout", "Late checkout"
 LABELS = {"guest_name": "Guest name", "email": "Email", "phone": "Phone", "adults": "Adults", "children": "Children",
           "room_type": "Room type", "room_no": "Room no.", "arrival_date": "Arrival date",
           "departure_date": "Departure date", "eta": "ETA", "notes": "Notes", **dict(FLAGS)}
-EDITOR_LABEL = os.getenv("PMS_EDITOR_LABEL", "Frontdesk agent")
+EDITOR_LABEL = os.getenv("PMS_EDITOR_LABEL", "Xenia agent")
 TITLES = {"mr", "mrs", "ms", "miss", "dr", "mx", "prof", "sir", "madam"}
 EDITABLE = ["guest_name", "email", "phone", "adults", "children", "room_type", "room_no",
             "arrival_date", "departure_date", "eta", "notes"] + [k for k, _ in FLAGS]
@@ -122,7 +122,7 @@ def last_save(ref: str, stamp: str) -> list[dict]:
 
 def last_changed(ref: str) -> dict | None:
     """Latest save of this booking, from the audit log. The PMS can't tell who submitted the form; in the
-    demo the Frontdesk agent is the only writer, so every save gets EDITOR_LABEL."""
+    demo the Xenia agent is the only writer, so every save gets EDITOR_LABEL."""
     row = db().execute("SELECT max(ts) AS ts FROM audit WHERE ref=?", (ref,)).fetchone()
     if not row or not row["ts"]:
         return None
