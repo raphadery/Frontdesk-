@@ -4,7 +4,7 @@
 - About half of every H run, **22–30 s**, is the platform starting the browser before the agent even sees its task. No prompt change can touch that.
 - After that, each agent step costs **~4.5 s** (about 3 s of it is the model thinking).
 - **Trim 1 (start the browser on the booking page) passed 3/3 on E1 with Verify green.** Apply drops from ~54 s to **~50 s**, and Analyse from ~49 s to **~43 s**. The diff for S1 is in `experiments/s2_t25_start_url.diff`.
-- The big win is still S1's **pre-analyse on arrival** (T15): ~45–50 s off the stage. With trim 1 as well, the only thing that runs live is Apply at **~50 s**, which fits the 80 s slot.
+- The big win is still S1's **pre-analyse on arrival** (T15): ~45–50 s off the stage. With trim 1 as well, the only thing that runs live is Apply at **~50 s**, which fits the 80 s slot. Adding low reasoning effort on Apply (also 3/3 green) brings it to **~43 s**.
 
 ## 1. Measured split (no new H runs)
 
@@ -48,7 +48,7 @@ The trims are tested with `experiments/s2_t25_trim.py`. It runs the same T22 har
 |---|---|---|---|---|---|
 | Baseline (T23, same prompts) | 2/3 (miss = empty plan, fixed since by S1) | 48, 48, 50 | 52, 56 | 6 | none |
 | **start_url** | **3/3**, Verify ✅ every field | 48, 46, **36** | 52, 50, 48 | **5** | none |
-| start_url + reasoning low | see §2b | | | | |
+| **start_url + reasoning low** | **3/3**, Verify ✅ every field | 36, 40, 34 | 42, 42, 46 | 5 | none |
 
 **Trim 1, `start_url`:** passes the rule (3× in a row, Verify green). Recommended.
 - **What it does:** the H session is started with `overrides={"agent.environments[kind=web].start_url": "<pms>/bookings/<ref>"}`. Both prompts now say "the browser already shows the booking page (only if it does not, open that URL)".
@@ -62,7 +62,17 @@ The trims are tested with `experiments/s2_t25_trim.py`. It runs the same T22 har
 - **Diff for S1:** `experiments/s2_t25_start_url.diff`. It changes the two prompt lines and passes `start_url` from `start()` to `_work()` and its retry. It needs no other change: E2–E5 have a booking_ref in the email, and for an email without a ref Analyse keeps its search prompt and gets no override.
 
 ### 2b. `start_url` + `agent.reasoning_effort = "low"`
-RESULT_LOW
+**Passes the rule too (3/3, Verify green, nothing written to other bookings).** This trim adds `"agent.reasoning_effort": "low"` to the same overrides, with the same prompts as trim 1. Results: `experiments/s2_t25_trim_start_url_low.jsonl`.
+- **Apply:** event end times were 42.4, 41.7 and 45.6 s (**~43 s**), against ~48.5 s for trim 1 alone and ~54 s for the baseline. It takes the same 5 steps, but thinks less before each one.
+- **Analyse:** end times were 36.4, 40.8 and 41.5 s (**~40 s**, against ~44 s). In all 3 runs the agent went straight from the booking to `/rooms` by URL and then answered (2 steps, no wandering).
+- **Plans:** all 3 were right (ETA 11:30, Early check-in, anniversary note). The `reason` field was empty in 2 of 3 plans. That isn't caused by low effort: trim 1 alone also left it empty in 2 of 3. So the Why column on the approval card is often blank either way (S1: make `reason` required in the prompt if the Why column matters on stage).
+- **Not tested:** E6 (refund → needs a human) with low effort. Less thinking could weaken the safety call, and that is the safety demo.
+- **My view:** ship trim 1 now. Add low effort only for **Apply**, which is the live step, if S1 has time to run E1 3× on the deployed console after it. Keep Analyse (and so E6) on the default effort until E6 has been run with low effort.
+- Replays (Analyse / Apply):
+  - [c1e3b5a3](https://platform.hcompany.ai/agents/sessions/c1e3b5a3-9d40-45f9-b0e5-ac20cffa6cbf) / [8caa34b2](https://platform.hcompany.ai/agents/sessions/8caa34b2-f5c1-4600-adba-8a3876d7655d)
+  - [cbff50e9](https://platform.hcompany.ai/agents/sessions/cbff50e9-284d-43a0-a137-116628e44e78) / [49ecbb6e](https://platform.hcompany.ai/agents/sessions/49ecbb6e-c0b7-4cab-b649-f456da7bf46d)
+  - [3e87d771](https://platform.hcompany.ai/agents/sessions/3e87d771-d022-429b-aed4-78822d3a53ff) / [3a05f7a6](https://platform.hcompany.ai/agents/sessions/3a05f7a6-790e-49ab-8a9b-94f660ecab31)
+- **Diff on top of trim 1:** in `_work`, for Apply only: `overrides["agent.reasoning_effort"] = "low"`.
 
 ## 3. Not tested, ranked by what they'd save on stage
 
