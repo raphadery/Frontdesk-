@@ -6,8 +6,10 @@ Env:  FRONTDESK_AGENT=mock|h   PMS_URL=https://...   PMS_RESET_TOKEN=...
 
 from __future__ import annotations
 
+import base64
 import copy
 import json
+import secrets
 import os
 import re
 import time
@@ -23,7 +25,7 @@ except ImportError:  # pragma: no cover
 
 import httpx  # noqa: E402
 from dotenv import load_dotenv  # noqa: E402
-from fastapi import FastAPI, HTTPException  # noqa: E402
+from fastapi import FastAPI, HTTPException, Request  # noqa: E402
 from fastapi.responses import FileResponse, Response  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 from pydantic import BaseModel  # noqa: E402
@@ -38,8 +40,37 @@ AGENT_KIND = os.getenv("FRONTDESK_AGENT", "mock").lower()
 PMS_URL = os.getenv("PMS_URL", "").rstrip("/")
 PMS_RESET_TOKEN = os.getenv("PMS_RESET_TOKEN", "")
 
+CONSOLE_PASSWORD = os.getenv("CONSOLE_PASSWORD", "")  # empty = no login (local dev)
+CONSOLE_USER = "frontdesk"
+
 app = FastAPI(title="Frontdesk console")
+
+
+@app.middleware("http")
+async def require_login(request: Request, call_next):
+    """HTTP Basic login on everything but /healthz, so a public URL can't spend our H key."""
+    if CONSOLE_PASSWORD and request.url.path != "/healthz":
+        ok = False
+        auth = request.headers.get("authorization", "")
+        if auth.lower().startswith("basic "):
+            try:
+                user, _, pwd = base64.b64decode(auth[6:]).decode("utf-8").partition(":")
+                ok = (secrets.compare_digest(user, CONSOLE_USER)
+                      and secrets.compare_digest(pwd.encode(), CONSOLE_PASSWORD.encode()))
+            except Exception:  # noqa: BLE001
+                ok = False
+        if not ok:
+            return Response("Login required", status_code=401,
+                            headers={"WWW-Authenticate": 'Basic realm="Frontdesk", charset="UTF-8"'})
+    return await call_next(request)
+
+
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
+
+
+@app.get("/healthz")
+def healthz() -> dict[str, bool]:
+    return {"ok": True}
 
 agent = make_agent(AGENT_KIND)
 
@@ -290,11 +321,23 @@ def send(email_id: str, body: SendBody) -> dict[str, Any]:
 
 @app.post("/api/demo/reset")
 def demo_reset() -> dict[str, Any]:
-    pms = None
-    if PMS_URL and PMS_RESET_TOKEN:
+    for run in list(RUNS.values()):  # free H slots before forgetting the runs
+        if run.status == "running":
+            try:
+                agent.cancel(run)
+            except Exception:  # noqa: BLE001
+                pass
+    if not PMS_URL:
+        pms, msg = None, "Console reset (no PMS configured)."
+    elif not PMS_RESET_TOKEN:
+        pms, msg = None, "Console reset. PMS NOT reset: PMS_RESET_TOKEN is not set."
+    else:
         try:
-            pms = httpx.post(f"{PMS_URL}/api/reset", headers={"X-Reset-Token": PMS_RESET_TOKEN}, timeout=30).status_code
+            pms = httpx.post(f"{PMS_URL}/api/reset", headers={"X-Reset-Token": PMS_RESET_TOKEN},
+                             timeout=60).status_code
         except Exception as exc:  # noqa: BLE001
             pms = f"error: {exc}"
+        msg = ("Console and PMS reset to the demo data." if pms == 200
+               else f"Console reset. PMS reset FAILED ({pms}{': wrong token' if pms == 403 else ''}).")
     reset_state()
-    return {"ok": True, "pms_reset": pms}
+    return {"ok": True, "pms_reset": pms, "message": msg}

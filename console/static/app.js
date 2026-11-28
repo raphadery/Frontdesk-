@@ -210,8 +210,16 @@ async function boot() {
   if (cfg.pms_url) { $("#pms-link").href = cfg.pms_url; $("#pms-link").hidden = false; }
   $("#reset").onclick = async () => {
     if (!confirm("Reset the demo? Console state is cleared and the PMS data is restored.")) return;
-    await api("/api/demo/reset", { method: "POST" });
-    runs = {}; detailKey = ""; refresh();
+    const btn = $("#reset"); btn.disabled = true; btn.textContent = "Resetting…";
+    try {
+      const r = await api("/api/demo/reset", { method: "POST" });
+      runs = {}; detailKey = ""; await refresh();
+      alert(r.message || "Reset done.");
+    } catch (e) {
+      alert("Reset failed: " + e.message);
+    } finally {
+      btn.disabled = false; btn.textContent = "Reset demo";
+    }
   };
   await refresh();
   if (!selected && emails.length) { selected = emails[0].email.id; render(); }
