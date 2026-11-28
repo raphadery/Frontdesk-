@@ -17,13 +17,13 @@ The script follows the timings in SPEC §10. The live demo clicks are in `docs/D
 
 ### 0:50 Live demo (80 s)
 *Click Claire Dupont. Her approval card is already waiting: the console analysed her email when it arrived (pre-analyse, see DEMO.md).*
-> This is Frontdesk. Our demo booking system stands in for that screen. Claire wants to check in at 11 for her anniversary. When her email arrived, an H agent already handled the reading.
+> This is Xenia. Our demo booking system stands in for that screen. Claire wants to check in at 11 for her anniversary. When her email arrived, an H agent already handled the reading.
 *(Optional, ~15 s: open "Full replay on H ↗" on the "1 · Read booking on arrival" card.)*
 > It opened the hotel's booking system in a real browser, with no API, found her booking, and checked housekeeping: room 104 is ready at 11:30.
 *Point at the approval card.*
 > It proposes exact changes: ETA 11:30, early check-in, a note for the team. And a reply. Nothing has changed yet. I approve.
 *Approve & apply. Second agent types, live, about 50 s. Talk over it.*
-> A second agent makes exactly those changes, live, right now. Then Frontdesk reads the booking back and checks every field. It doesn't take the agent's word for it.
+> A second agent makes exactly those changes, live, right now. Then Xenia reads the booking back and checks every field. It doesn't take the agent's word for it.
 *✓ All changes verified.* All green. Reply sent.
 
 (Only Apply runs live, ~45–50 s, 51–55 s from the click, which fits the 80 s slot. Click **Reset demo** at least 6 min before going on stage, so E1–E5 are analysed in time. DEMO.md has the checklist and the fallback if E1 isn't ready.)
@@ -35,8 +35,8 @@ The script follows the timings in SPEC §10. The live demo clicks are in `docs/D
 
 ### 2:30 Impact + vision (30 s)
 > That's hours of a receptionist's day, given back to the guests in front of them.
-> And because it works through the screen, it isn't tied to our demo system. Here's the same agent, with the same instructions, in HotelDruid, a real open-source hotel system we didn't build. *(Show the ~20 s T39 clip.)* Note saved, old comment kept, checked by code, in about 70 seconds. Any booking software a person can use, Frontdesk can use.
-> Frontdesk: guest emails in, booking changes made, and the receptionist stays in charge.
+> And because it works through the screen, it isn't tied to our demo system. Here's the same agent, with the same instructions, in HotelDruid, a real open-source hotel system we didn't build. *(Show the ~20 s T39 clip.)* Note saved, old comment kept, checked by code, in about 70 seconds. Any booking software a person can use, Xenia can use.
+> Xenia: the ancient law of hospitality, now in your inbox. Guest emails in, booking changes made, and the receptionist stays in charge.
 
 ---
 
@@ -51,7 +51,7 @@ All of these come from `experiments/REPORT_T22.md` (T22 + T23), `REPORT_T25.md`,
 ## Likely questions
 - **"What if it gets it wrong?"** Nothing changes until a person approves. Every proposed field is shown as now → proposed with a reason, and it's editable. After Apply, the console reads the PMS back and marks each field ✅ or ❌. It won't let you send a reply if a field failed.
 - **"Why not just use the PMS API?"** Most independent hotels don't have one, or it costs more than the hotel. The screen is the one interface every PMS has.
-- **"Why not use OPERA's API?"** It exists (Oracle's integration platform, OHIP). But connecting a hotel to it is an integration project, with fees for each hotel. Frontdesk works on day one through the screen the receptionist already uses. It also works on the older PMSs many independents run (HotelDruid replay). *Don't claim we ran on OPERA: we didn't. Don't quote OHIP prices either: we haven't checked them.*
+- **"Why not use OPERA's API?"** It exists (Oracle's integration platform, OHIP). But connecting a hotel to it is an integration project, with fees for each hotel. Xenia works on day one through the screen the receptionist already uses. It also works on the older PMSs many independents run (HotelDruid replay). *Don't claim we ran on OPERA: we didn't. Don't quote OHIP prices either: we haven't checked them.*
 - **"Is it slow?"** The reading happens in the background when the email arrives, so the receptionist doesn't wait for it. After they approve, Apply takes under a minute, and they don't have to watch it. The receptionist spends ~10 seconds approving instead of a few minutes doing it.
 - **"How do I know what the agent did?"** Every run has a **Full replay on H ↗** link. On E1, the "1 · Read booking on arrival" card shows it reading the PMS, read only, before anyone approved anything.
 - **"What about privacy / guest data?"** The agent only sees what a receptionist would see, in the hotel's own system. Nothing is sent to the guest without approval.
