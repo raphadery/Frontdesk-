@@ -8,7 +8,7 @@ Solo build. Computer Use Agents Hackathon, London, 28 Nov 2026. Submission due *
 ---
 
 ## 1. Problem
-- Independent hotels run old booking software (a "PMS": property management system) with no API.
+- Independent hotels run booking software (a "PMS": property management system) with no API, or one only big chains can pay for.
 - Receptionists spend a large part of the day on guest emails: *"Can we arrive early?"*, *"We'll arrive late"*, *"Can we add a cot?"*, *"Can we stay one more night?"*.
 - Each email means: find the booking, check the room or availability, edit the booking, write the reply. All by hand, all copy-paste.
 - Origin story: Raphaël's sister studied hospitality at Institut Lyfe (formerly Institut Paul Bocuse), worked in hotels in Évian, and is about to work in Thailand. She did these emails by hand every day.
@@ -143,7 +143,7 @@ Agent: `h/web-surfer-flash`. Switch to `h/web-surfer-pro` only if success < 4/5 
 
 ## 10. Pitch (3 min)
 1. **0:00 Story (30 s):** "My sister trained at Institut Lyfe, formerly Paul Bocuse, one of the best hospitality schools in the world, and worked in hotels in Évian. Every day: the same guest emails, find the booking, check the room, edit it, reply…" (Use her real numbers: see §11.)
-2. **0:30 Problem (20 s):** independent hotels have no API, so integrations skip them.
+2. **0:30 Problem (20 s):** independent hotels have no API, or one only big chains can pay for, so integrations skip them.
 3. **0:50 Live demo (80 s):** E1 Dupont, live. Show the agent clicking in the PMS, then the approval card, Approve, verified ✅.
 4. **2:10 Safety (20 s):** E6 refund → "needs a human", no change made.
 5. **2:30 Impact + vision (30 s):** minutes saved per email × emails per day; works on any PMS because it uses the screen (QloApps clip if done).
@@ -152,6 +152,7 @@ Agent: `h/web-surfer-flash`. Switch to `h/web-surfer-pro` only if success < 4/5 
 1. How many guest emails per day did reception handle, and how long did each take?
 2. What were the 5 most common requests?
 3. Which booking software did the hotels use (Opera, Mews, Protel, something older)? Did it have an API?
+   **Answer (13:15): mostly OPERA Cloud (Oracle), a web app, which is the kind of screen the agent drives. OPERA does have an API (OHIP, a paid integration platform), so never say "OPERA has no API" and never claim we ran on OPERA. Say: "no API, or one only big chains can pay for".**
 4. What would she never let an agent do alone?
 5. Would she use this? Can we quote her?
 

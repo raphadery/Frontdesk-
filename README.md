@@ -3,7 +3,7 @@
 Built at the Computer Use Agents Hackathon London with [H Company's Agents API](https://hub.hcompany.ai/agents-api/overview): agents that use software the way people do, with no integrations needed.
 
 ## What it does
-A guest emails at 7am: "We land early, can we check in at 11? It's our anniversary." In an independent hotel, a receptionist has to read that, open the booking software, find the booking, check housekeeping, retype the request and reply. Most hotel booking systems have no API, so this is manual. Replies are slow and requests get forgotten.
+A guest emails at 7am: "We land early, can we check in at 11? It's our anniversary." In an independent hotel, a receptionist has to read that, open the booking software, find the booking, check housekeeping, retype the request and reply. Their booking software has no API, or one only big chains can pay for, so this is manual. Replies are slow and requests get forgotten.
 
 Frontdesk reads each guest email and uses an H agent to look up the booking in the hotel's own booking software, through its screen. It proposes the changes and a reply. The receptionist approves, the agent makes the edits, and Frontdesk checks the saved booking before the reply goes out.
 
