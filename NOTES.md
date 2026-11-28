@@ -42,6 +42,11 @@ Sessions 2 and 3 (S2, S3) only pick up tasks assigned to them below.
 4. Voice "do it for me" for people who struggle online.
 5. Returns/refunds chaser.
 
+### Already on showcase.hcompany.ai (56 projects, checked 28 Nov)
+- **Taken, avoid:** voice life-admin for low-vision/eyes-free users (Voilà, Life-Admin Operator, Brainy), grocery refunds (Refundit), subscription cancelling (Kerdaxis), promo-code price hunting (Pricehunter), generic admin agent, QA/accessibility testing (many), record-and-replay (many).
+- **Not covered:** train delay compensation, UK council services, flat hunting.
+- Ideas #4 and #5 are dropped. Originality is judged on the *approach*: make ours proactive (the agent finds money owed / problems to report without being asked), not just "fill a form when asked".
+
 ## Task board
 | ID | Task | Owner | Files | Status |
 |---|---|---|---|---|
