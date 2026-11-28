@@ -16,6 +16,7 @@ import time
 import uuid
 from typing import Any, Optional
 
+import httpx
 from hai_agents import Client
 from pydantic import BaseModel, ValidationError
 
@@ -82,7 +83,10 @@ Steps:
 2. Read the booking: guest, dates, room no., room type, ETA, the checkboxes and Notes.
 3. Only if needed for this request:
    - early check-in or room readiness: open {pms}/rooms and read the housekeeping status and "ready at" time of the booked room;
-   - extra night or date change: open {pms}/availability?date=YYYY-MM-DD for each extra night and check the booked room, or same room type, is free.
+   - extra night or date change: a night is named by its date, and a stay from 25 Nov to 29 Nov covers the nights of 25, 26, 27 and 28 Nov.
+     So ONE MORE NIGHT at the end = the night of the CURRENT departure date. Open {pms}/availability?date=<current departure date>
+     and check whether the booked room is listed as free. If it is, propose only the new Departure date. If it is not, say so in facts
+     and propose no change (the receptionist decides the room move).
 4. Answer with a plan.
 
 Plan rules:
@@ -158,6 +162,17 @@ def _step_text(ev: Any) -> Optional[str]:
     return name.replace("_web", "").replace("_", " ").capitalize() or None
 
 
+def _screenshot_url(ev: Any) -> Optional[str]:
+    if getattr(ev, "type", None) != "AgentEvent":
+        return None
+    d = ev.data.model_dump(exclude_none=True) if hasattr(ev.data, "model_dump") else dict(ev.data or {})
+    if d.get("kind") == "observation_event":
+        src = (d.get("image") or {}).get("source")
+        if isinstance(src, str) and src.startswith("https://"):
+            return src
+    return None
+
+
 def _answer_from(ev: Any) -> Any:
     if getattr(ev, "type", None) != "AgentEvent":
         return None
@@ -175,6 +190,8 @@ class HAgent:
         self.client = Client()
         self.pms = os.getenv("PMS_URL", "").rstrip("/")
         self._handles: dict[str, Any] = {}
+        self._lock = threading.Lock()
+        self._last_seq: dict[str, int] = {}
 
     def start(self, kind: str, email: dict[str, Any], plan: dict[str, Any] | None = None) -> Run:
         run = Run(id=f"h-{uuid.uuid4().hex[:8]}", kind=kind, email_id=email["id"], started=time.time())
@@ -208,6 +225,23 @@ class HAgent:
             return
         run.steps = run.steps + [{"i": len(run.steps), "text": text}]
 
+    def _fetch_shot(self, run: Run, url: str, seq: int) -> None:
+        """Download one screenshot (H uploads it a moment after announcing it), then publish it on the run.
+        The browser only ever sees screenshots we already hold, so the live view never shows a broken image."""
+        headers = {"Authorization": f"Bearer {os.getenv('HAI_API_KEY', '')}"}
+        for _ in range(12):
+            try:
+                r = httpx.get(url, headers=headers, timeout=15, follow_redirects=True)
+                if r.status_code == 200 and r.content:
+                    with self._lock:
+                        if seq > self._last_seq.get(run.id, 0):  # keep only newer frames
+                            self._last_seq[run.id] = seq
+                            run.screens = run.screens + [r.content]
+                    return
+            except Exception:  # noqa: BLE001
+                pass
+            time.sleep(0.8)
+
     def _finish(self, run: Run, status: str, result: Any = None, error: str | None = None) -> None:
         if run.status != "running":  # cancelled meanwhile
             return
@@ -227,7 +261,7 @@ class HAgent:
         run.view_url = f"https://platform.hcompany.ai/agents/sessions/{handle.id}"
         run.steps = [{"i": 0, "text": "Agent session started"}]
 
-        idx, answer, ended, error = 0, None, False, None
+        idx, answer, ended, error, seq = 0, None, False, None, 0
         deadline = time.time() + MAX_TIME_S + 60
         while run.status == "running" and time.time() < deadline and not ended:
             try:
@@ -241,6 +275,10 @@ class HAgent:
             events = ch.new_events or []
             idx = (ch.first_index if ch.first_index is not None else idx) + len(events)
             for ev in events:
+                shot = _screenshot_url(ev)
+                if shot:
+                    seq += 1
+                    threading.Thread(target=self._fetch_shot, args=(run, shot, seq), daemon=True).start()
                 text = _step_text(ev)
                 if text:
                     self._add_step(run, text)

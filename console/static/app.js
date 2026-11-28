@@ -163,21 +163,42 @@ function wireDetail(item) {
   });
 }
 
+let agentKey = "";
+function runStatus(r) {
+  return r.status === "running" ? "running" : r.status === "done" ? "✓ done" : `✗ ${esc(r.error || "failed")}`;
+}
 function renderAgent() {
   const item = current();
   const ids = item ? [item.analyse_run, item.apply_run].filter(Boolean) : [];
+  // Rebuild only when steps/screens/status change; otherwise just tick the timers (no image flicker).
+  const key = (item ? item.email.id : "-") + "|" + ids.map((id) => {
+    const r = runs[id];
+    return r ? `${id}:${r.status}:${r.steps.length}:${r.screens || 0}` : id;
+  }).join(",");
+  if (key === agentKey) {
+    ids.forEach((id) => {
+      const r = runs[id], el = document.querySelector(`[data-run="${id}"] .run-time`);
+      if (r && el) el.innerHTML = `${runStatus(r)} · ${r.elapsed_s}s`;
+    });
+    return;
+  }
+  agentKey = key;
   if (!ids.length) { $("#agent-panel").innerHTML = `<div class="empty small">No agent run for this email yet.</div>`; return; }
-  $("#agent-panel").innerHTML = ids.map((id) => {
+  $("#agent-panel").innerHTML = ids.slice().reverse().map((id) => {
     const r = runs[id];
     if (!r) return "";
     const title = r.kind === "analyse" ? "1 · Read booking (read only)" : "2 · Apply approved changes";
     const steps = r.steps.map((s, i) => `<li class="${r.status === "running" && i === r.steps.length - 1 ? "current" : ""}">
         <span class="dot"></span><span>${esc(s.text)}</span></li>`).join("");
-    const status = r.status === "running" ? "running" : r.status === "done" ? "✓ done" : `✗ ${esc(r.error || "failed")}`;
-    return `<div class="run">
-      <div class="run-head"><span class="run-title">${title}</span><span class="run-time">${status} · ${r.elapsed_s}s</span></div>
+    const screen = r.screen ? `<a class="screen" href="${esc(r.screen)}" target="_blank" rel="noopener" title="Open full size">
+        <img src="${esc(r.screen)}" alt="What the agent sees in the PMS">
+        ${r.status === "running" ? `<span class="live">● LIVE</span>` : ""}</a>` :
+      (r.status === "running" && r.view_url ? `<div class="screen waiting">Agent is starting its browser…</div>` : "");
+    return `<div class="run" data-run="${esc(id)}">
+      <div class="run-head"><span class="run-title">${title}</span><span class="run-time">${runStatus(r)} · ${r.elapsed_s}s</span></div>
+      ${screen}
       <ul class="steps">${steps}</ul>
-      ${r.view_url ? `<p><a href="${esc(r.view_url)}" target="_blank" rel="noopener">Watch the agent ↗</a></p>` : ""}
+      ${r.view_url ? `<p><a href="${esc(r.view_url)}" target="_blank" rel="noopener">Full replay on H ↗</a></p>` : ""}
     </div>`;
   }).join("");
 }

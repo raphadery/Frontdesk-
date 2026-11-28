@@ -30,10 +30,14 @@ class Run:
     error: str | None = None
     view_url: str | None = None
     finished: float | None = None
+    screens: list[bytes] = field(default_factory=list)  # agent screenshots, PNG bytes (H runs only)
 
     def public(self) -> dict[str, Any]:
         end = self.finished or time.time()
+        n = len(self.screens)
         return {
+            "screen": f"/api/runs/{self.id}/screen/{n - 1}" if n else None,
+            "screens": n,
             "id": self.id,
             "kind": self.kind,
             "email_id": self.email_id,

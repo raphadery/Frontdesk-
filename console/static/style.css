@@ -38,7 +38,7 @@ body { background: var(--bg); color: var(--ink); font: 14px/1.45 Inter, system-u
 .topbar-right { display: flex; gap: 8px; align-items: center; }
 .pill { font-size: 12px; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 
-.layout { display: grid; grid-template-columns: 300px minmax(380px, 1fr) 360px; gap: 16px; padding: 16px;
+.layout { display: grid; grid-template-columns: 280px minmax(380px, 1fr) 420px; gap: 16px; padding: 16px;
   height: calc(100vh - 57px); }
 .col { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
   overflow: auto; padding: 16px; }
@@ -103,6 +103,12 @@ label.field-label { display: block; font-size: 12px; font-weight: 600; color: va
 .steps li.current .dot { background: var(--warn); animation: pulse 1s infinite; }
 @keyframes pulse { 50% { opacity: .3; } }
 .run a { color: var(--accent); font-weight: 600; font-size: 13px; }
+.screen { position: relative; display: block; margin: 0 0 10px; border: 1px solid var(--line); border-radius: 8px;
+  overflow: hidden; background: var(--bg); }
+.screen img { display: block; width: 100%; height: auto; }
+.screen .live { position: absolute; top: 6px; right: 6px; font-size: 11px; font-weight: 700; color: #fff;
+  background: #c62828; padding: 2px 7px; border-radius: 999px; animation: pulse 1.4s infinite; }
+.screen.waiting { padding: 36px 12px; text-align: center; color: var(--muted); font-size: 13px; }
 .checks { list-style: none; margin: 8px 0 0; padding: 0; font-size: 13px; }
 .checks li { padding: 3px 0; }
 

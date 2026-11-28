@@ -9,6 +9,7 @@ from __future__ import annotations
 import copy
 import json
 import os
+import re
 import time
 from pathlib import Path
 from typing import Any
@@ -23,7 +24,7 @@ except ImportError:  # pragma: no cover
 import httpx  # noqa: E402
 from dotenv import load_dotenv  # noqa: E402
 from fastapi import FastAPI, HTTPException  # noqa: E402
-from fastapi.responses import FileResponse  # noqa: E402
+from fastapi.responses import FileResponse, Response  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 from pydantic import BaseModel  # noqa: E402
 
@@ -180,6 +181,15 @@ def get_run(run_id: str) -> dict[str, Any]:
     return run.public()
 
 
+@app.get("/api/runs/{run_id}/screen/{n}")
+def run_screen(run_id: str, n: int) -> Response:
+    """One agent screenshot, already downloaded by the agent runner (the H API key never reaches the browser)."""
+    run = RUNS.get(run_id)
+    if not run or not 0 <= n < len(run.screens):
+        raise HTTPException(404, "no such screenshot")
+    return Response(run.screens[n], media_type="image/png", headers={"Cache-Control": "private, max-age=3600"})
+
+
 @app.post("/api/runs/{run_id}/cancel")
 def cancel_run(run_id: str) -> dict[str, Any]:
     run = RUNS.get(run_id)
@@ -192,11 +202,17 @@ def cancel_run(run_id: str) -> dict[str, Any]:
     return run.public()
 
 
+def _ref_from_plan(plan: dict[str, Any]) -> str | None:
+    """Recover the booking ref from the agent's own facts, e.g. 'Booking PH-1039: Tomas Novak…'."""
+    refs = {m.upper() for f in (plan.get("facts") or []) for m in re.findall(r"\bPH-\d{3,5}\b", str(f), re.I)}
+    return refs.pop() if len(refs) == 1 else None
+
+
 def on_run_finished(item: dict[str, Any], run: Run) -> None:
     if run.kind == "analyse" and item["state"] == "analysing":
         if run.status == "done" and run.result:
             if not run.result.get("booking_ref"):  # agents sometimes leave it null
-                run.result["booking_ref"] = item["email"].get("booking_ref")
+                run.result["booking_ref"] = item["email"].get("booking_ref") or _ref_from_plan(run.result)
             item["plan"] = run.result
             set_state(item, "needs_human" if run.result.get("needs_human") else "awaiting_approval")
         else:
