@@ -11,18 +11,18 @@ URLs:
 - PMS (PitfieldDesk): https://pitfielddesk.onrender.com
 - H platform: https://platform.hcompany.ai (sign in beforehand, same browser)
 
-**Timing (one source for every doc):** **Apply about 45 s** live. Measured in T25 with the shipped trims: the browser starts on the booking page, and Apply runs at low reasoning effort. E1 passed 3/3 with Verify green, at 42–46 s (`experiments/REPORT_T25.md`). Analyse takes about 40–50 s, but on stage it has already run. About 25 s of every run is H starting the browser before the agent sees its task.
+**Timing (one source for every doc):** **Apply about 45–50 s** live; on stage, say **"under a minute"**. Shipped trims: the browser starts on the booking page, and Apply runs at low reasoning effort. In T25, E1 passed 3/3 with Verify green, at 42–46 s (`experiments/REPORT_T25.md`). In CP2, on the deployed console, it passed 3/3 at 48, 45 and 48 s of agent time, or 51–55 s from the click. Analyse takes about 40–50 s, but on stage it has already run. About 25 s of every run is H starting the browser before the agent sees its task.
 
 **Pre-analyse on arrival:** this needs `FRONTDESK_PREANALYSE=1` on the console (set on Render, confirmed by S1). A console restart or wake from sleep also starts pre-analyse, but it does not reset the PMS, so always click **Reset demo** too.
 - **Reset demo** makes the console analyse E1–E5 in the background, one at a time. That takes about **4–5 min**.
 - E6 is not analysed in the background. It is kept for a live Analyse.
-- **On stage:** E1's approval card is already waiting. You edit or approve it, Apply runs live (~45 s), then you run E6 live.
+- **On stage:** E1's approval card is already waiting. You edit or approve it, Apply runs live (~45–50 s), then you run E6 live.
 - **Showing the agent read the PMS:** E1's run card is titled **"1 · Read booking on arrival (read only)"** and has a **Full replay on H ↗** link. Open that replay instead of waiting for a live Analyse.
 
 ## Video (assumption until the organisers confirm: 3 min pitch, 2–3 min video)
 - Record one clean E1 run (Analyse → approve → Apply → ✓ verified → Send reply) and one E6 run, at 125% zoom.
 - Keep the clicks and results at real speed. Speed up only the waiting parts (agent steps, page loads), and put a label on screen for the whole sped-up stretch: **"sped up ×N"**, with the real N (e.g. ~25 s of browser start at ×8 → about 3 s).
-- Show the real total once ("real time: Apply 45 s"), so nobody thinks the video hides how long it takes.
+- Show the real total once ("real time: Apply ~50 s"), so nobody thinks the video hides how long it takes.
 - Rough cut for 2–3 min: problem 20 s · E1 Analyse (sped up) 20 s · approval card at real speed 25 s · Apply (sped up) 15 s · verify + reply 15 s · E6 needs-human 25 s · HotelDruid replay 15 s · close 15 s.
 
 ---
@@ -55,7 +55,7 @@ E1 was analysed in the background after Reset, so it starts on stage with its ap
 | **Check the Proposed ETA.** If it says **11:30**, leave it. If it says 11:00, click the input, type **11:30** and say the line in the right column → | | (If you edit it:) "And I'm in control. The guest asked for 11, but the room is only ready at 11:30, so I'll correct it." |
 | Optionally edit one word in **Draft reply to the guest** | | "The receptionist can change anything before it goes." |
 | Click **Approve & apply** | "Applying the changes you approved…", and a new live screenshot | "Now a second agent, with a narrower brief, makes exactly these changes in the booking form. Only these fields, only this booking." |
-| (wait, about 45 s; the first ~25 s is H starting the browser) | The screenshot shows the booking form, typing, then Save | "While it types: this is the boring part of a receptionist's day. A few minutes per email, dozens of emails." |
+| (wait, about 50 s from the click; the first ~25 s is H starting the browser) | The screenshot shows the booking form, typing, then Save | "While it types: this is the boring part of a receptionist's day. A few minutes per email, dozens of emails." |
 | (Verify) | **"✓ All changes verified in the PMS"** with ✅ per field | "And we don't trust the agent saying 'done'. The console reads the booking back from the PMS and checks every field. All green." |
 | (optional) Refresh the PH-1042 tab | ETA 11:30, Early check-in ✓, the note | "There it is in the hotel's own system." |
 | Click **Send reply** | "✓ Reply sent", and the inbox state shows **Replied** | "Reply sent. The receptionist read one card and clicked twice." |
@@ -75,7 +75,7 @@ E6 is the one live Analyse: about 40–50 s of agent time (it runs at the defaul
 ## Fallbacks
 | Problem | What you see | Do this |
 |---|---|---|
-| **E1 not pre-analysed yet** (Reset too late, or the console restarted) | E1 shows **Agent reading PMS** or **New** | If it's reading, wait: it's the first in line, ~40–50 s. If it's **New**, click **Handle with agent** and run the full loop live (Analyse ~40–50 s, then Apply ~45 s), talking the problem over the agent's first steps. Short of time: use the replay. |
+| **E1 not pre-analysed yet** (Reset too late, or the console restarted) | E1 shows **Agent reading PMS** or **New** | If it's reading, wait: it's the first in line, ~40–50 s. If it's **New**, click **Handle with agent** and run the full loop live (Analyse ~40–50 s, then Apply ~45–50 s), talking the problem over the agent's first steps. Short of time: use the replay. |
 | **Pre-analysed E1 is wrong** (found at T-2 min) | Wrong card, or "No change needed" | If only values are wrong: leave it and edit them on stage ("I'm in control"). If there's no table: click **Reject**, then **Try again** (live Analyse ~40–50 s) well before going on stage. |
 | **H is slow** | Analyse still running after **90 s**, or Apply after **90 s** | Keep talking for 30 s more (the time limit is 300 s). Then switch to the fallback tab: "Here's the same run from this morning", and play the replay of a good E1 run. Don't wait in silence. |
 | **H fails / error** | The card shows an error and **Try again** | Click **Try again** once. If it fails again, use the replay or video. |
@@ -88,6 +88,7 @@ E6 is the one live Analyse: about 40–50 s of agent time (it runs at the defaul
 | **Total loss** (network down) | — | Pre-recorded video. Then show the replay links on H, which are recorded sessions, so they work as long as platform.hcompany.ai is reachable. |
 
 **Replay links to keep in the fallback tab:**
+- E1 good Apply runs (CP2, deployed console, Verify green): https://platform.hcompany.ai/agents/sessions/aac2c311-c4eb-4cca-9b1b-276c9fd07edc · https://platform.hcompany.ai/agents/sessions/ce062fb1-8a6a-4640-8c48-86f95324d8af
 - E1 good run (T23 #1): analyse https://platform.hcompany.ai/agents/sessions/ddd46c66-5637-45a9-89e4-cae665331324 · apply https://platform.hcompany.ai/agents/sessions/7a0fe096-1677-47e1-9f50-4528468a82c9 (or the rehearsal run's **Full replay on H ↗**)
 - E6 needs_human: TODO, from the rehearsal.
 - Real PMS (HotelDruid, an open-source PMS we didn't build): https://platform.hcompany.ai/agents/sessions/80a9a9fd-211e-4bb4-bd42-b4a1df1f6123 and https://platform.hcompany.ai/agents/sessions/25bea8f6-dafe-44e4-8b2c-053b8ac1ebac (`experiments/REPORT_T20.md`)
