@@ -187,7 +187,9 @@ function renderAgent() {
   $("#agent-panel").innerHTML = ids.slice().reverse().map((id) => {
     const r = runs[id];
     if (!r) return "";
-    const title = r.kind === "analyse" ? "1 · Read booking (read only)" : "2 · Apply approved changes";
+    const title = r.kind === "analyse"
+      ? (item.pre_analysed ? "1 · Read booking on arrival (read only)" : "1 · Read booking (read only)")
+      : "2 · Apply approved changes";
     const steps = r.steps.map((s, i) => `<li class="${r.status === "running" && i === r.steps.length - 1 ? "current" : ""}">
         <span class="dot"></span><span>${esc(s.text)}</span></li>`).join("");
     const screen = r.screen ? `<a class="screen" href="${esc(r.screen)}" target="_blank" rel="noopener" title="Open full size">

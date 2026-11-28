@@ -64,6 +64,10 @@ Sessions 2 and 3 (S2, S3) only pick up tasks assigned to them below.
 | Fixes | 12:35 S2's T22 fixes 1–6 applied (afcca69): E1 ETA = room-ready time, E2 always ETA + Notes, occasions not needs_human, `booking_found` default, Apply refuses without a valid PH-xxxx ref. **E2 retest: plan ETA + Notes, apply single save, verify ✅✅** (PH-1048 left at 23:30 + note). E1 retest = S2's T23 with the new code | S1 | console/ | ✅ |
 | E1fix | 12:45 T23 miss (agent returned facts/changes/ref all null) fixed: Plan fields required-but-nullable + one auto-retry on an empty plan + S2 Fix 8. **E1 full loop: plan right first try, apply, verify 4/4 incl. other bookings untouched.** Verify now flags any write to another booking (audit) | S1 | console/ | ✅ |
 | Go | **12:45 S3 may push T35 (`pms/`) now: no H runs going.** Tell S1 when the PMS is back up | S3 | pms/ | ▶ |
+| ⏱ | **Timing problem (12:50, from the discussion session):** one E1 = ~1 min 40 s of agent time (Analyse ~50 s + Apply ~55 s), the live demo slot is 80 s. **Rule: no speed change ships unless E1 still passes 3× in a row with Verify green.** Hard stop for S1/S2/S3: report by **13:30** | all | | open |
+| T15 | (1) Pre-analyse on arrival: new emails are analysed in the background, ≤1 H slot, one at a time; on stage the approval card is ready (with the Analyse replay link) and only Apply runs live (~55 s). "Handle with agent" stays for a live Analyse (E6). (2) Apply S2's T25 trims that pass. Decide T36 after T25's numbers. (3) README ~100-word description, B2B: open with the guest, then the receptionist | S1 | console/, README | ▶ 12:50 |
+| T25 | Timing breakdown from the existing jsonl/replays (no new H runs), then prompt trims as diffs for S1, tested with ≤2 H runs. PITCH.md framing + one consistent Apply figure | S2 | experiments/, docs/ | ▶ 12:50 |
+| T36 | Proposal only, local branch, **no push**: show room-ready info on the booking page so E1's Analyse can skip /rooms. S1 decides after T25 | S3 | pms/ (branch) | ▶ 12:50 |
 | CP2 | Checkpoint 2 (13:45): E1 full loop 3× in a row on the deployed console, PMS reset between runs | S1 | | pending |
 | T23 | **Restart with the new prompts (pull afcca69 first; runs started before 12:35 used the old ones).** After T22: `experiments/REPORT_T22.md` with success rate + time per email and **concrete prompt fixes as diffs** (S1 applies them). Then 3× E1 analyse+apply against the PMS to feed CP2 | S2 | experiments/ | ▶ after T22 |
 | T24 | Demo script + 3-min pitch draft (SPEC §10): `docs/DEMO.md` (exact clicks, which emails, what to say while the agent works, fallback if H is slow) and `docs/PITCH.md` | S2 | docs/ | ▶ after T23 |
@@ -89,5 +93,6 @@ Sessions 2 and 3 (S2, S3) only pick up tasks assigned to them below.
 - [ ] **Now:** tell S2 and S3 their new tasks (prompts in S1's chat message).
 - [ ] **Now:** create a free account on render.com (sign in with GitHub). S3 will guide the deploy.
 - [ ] 12:15 open the PMS URL and check it looks right.
+- [ ] **Ask the organisers: max video length, and finalist pitch length.** Until then we assume a 3 min pitch and a 2–3 min video.
 - [ ] 13:45 go / no-go on stretch goals.
 - [ ] 14:30 rehearse; 15:00 record video; 15:20 showcase entry; 15:45 submit.

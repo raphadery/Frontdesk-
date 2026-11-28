@@ -10,6 +10,7 @@ import base64
 import copy
 import json
 import secrets
+import threading
 import os
 import re
 import time
@@ -41,6 +42,10 @@ AGENT_KIND = os.getenv("FRONTDESK_AGENT", "mock").lower()
 PMS_URL = os.getenv("PMS_URL", "").rstrip("/")
 PMS_RESET_TOKEN = os.getenv("PMS_RESET_TOKEN", "")
 
+# Pre-analyse on arrival (T15): new emails are analysed in the background, one at a time, so on stage
+# only Apply runs live. Off by default: a sleeping Render instance would re-spend H runs on every wake-up.
+PREANALYSE = os.getenv("FRONTDESK_PREANALYSE", "0").lower() in ("1", "true", "yes", "on")
+LIVE_EMAILS = {e.strip() for e in os.getenv("FRONTDESK_LIVE_EMAILS", "E6").split(",") if e.strip()}  # left for a live Analyse
 CONSOLE_PASSWORD = os.getenv("CONSOLE_PASSWORD", "")  # empty = no login (local dev)
 CONSOLE_USER = "frontdesk"
 
@@ -103,6 +108,7 @@ def reset_state() -> None:
             "apply_run": None,
             "checks": None,
             "sent_reply": None,
+            "pre_analysed": False,
             "updated": time.time(),
         }
 
@@ -151,7 +157,7 @@ def index() -> FileResponse:
 
 @app.get("/api/config")
 def config() -> dict[str, Any]:
-    return {"agent": AGENT_KIND, "pms_url": PMS_URL or None}
+    return {"agent": AGENT_KIND, "pms_url": PMS_URL or None, "preanalyse": PREANALYSE}
 
 
 @app.get("/api/emails")
@@ -163,13 +169,50 @@ def list_emails() -> list[dict[str, Any]]:
 @app.post("/api/emails/{email_id}/analyse")
 def analyse(email_id: str) -> dict[str, Any]:
     item = get_email(email_id)
-    if item["state"] in ("analysing", "applying"):
-        raise HTTPException(409, "a run is already in progress for this email")
+    with _start_lock:
+        if item["state"] in ("analysing", "applying"):
+            raise HTTPException(409, "a run is already in progress for this email")
+        return {"run_id": _start_analyse(item, pre=False)}
+
+
+_start_lock = threading.Lock()
+
+
+def _start_analyse(item: dict[str, Any], pre: bool) -> str:
     run = agent.start("analyse", item["email"])
     RUNS[run.id] = run
-    item.update(analyse_run=run.id, plan=None, approved_plan=None, apply_run=None, checks=None)
+    item.update(analyse_run=run.id, plan=None, approved_plan=None, apply_run=None, checks=None, pre_analysed=pre)
     set_state(item, "analysing")
-    return {"run_id": run.id}
+    return run.id
+
+
+def _preanalyse_loop() -> None:
+    """Background worker: advance finished runs, and when no run is going, analyse the next new email.
+    Never more than one run of ours at a time, so a live Apply on stage always gets its slot first."""
+    while True:
+        time.sleep(2)
+        try:
+            busy = False
+            for run in list(RUNS.values()):
+                if run.status == "running":
+                    agent.poll(run)
+                    busy = busy or run.status == "running"
+                item = EMAILS.get(run.email_id)
+                if item and run.status != "running":
+                    on_run_finished(item, run)
+            if busy:
+                continue
+            with _start_lock:
+                nxt = next((i for i in sorted(EMAILS.values(), key=lambda i: i["email"].get("received_at", ""))
+                            if i["state"] == "new" and i["email"]["id"] not in LIVE_EMAILS), None)
+                if nxt:
+                    _start_analyse(nxt, pre=True)
+        except Exception as exc:  # noqa: BLE001  keep the worker alive
+            print("preanalyse:", exc, flush=True)
+
+
+if PREANALYSE:
+    threading.Thread(target=_preanalyse_loop, daemon=True, name="preanalyse").start()
 
 
 @app.post("/api/emails/{email_id}/apply")
@@ -246,7 +289,15 @@ def _ref_from_plan(plan: dict[str, Any]) -> str | None:
     return refs.pop() if len(refs) == 1 else None
 
 
+_finish_lock = threading.Lock()
+
+
 def on_run_finished(item: dict[str, Any], run: Run) -> None:
+    with _finish_lock:  # the UI poll and the pre-analyse worker can both get here
+        _on_run_finished(item, run)
+
+
+def _on_run_finished(item: dict[str, Any], run: Run) -> None:
     if run.kind == "analyse" and item["state"] == "analysing":
         if run.status == "done" and run.result:
             run.result["booking_ref"] = (_valid_ref(run.result.get("booking_ref"))  # agents often leave it null
