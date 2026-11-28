@@ -41,7 +41,7 @@ Alternative (puts the approval first):
 Python · FastAPI · Flask + SQLite · H Company Agents API (`h/web-surfer-flash`, `hai-agents` SDK) · Render
 
 ## Links
-- Live product: https://frontdesk-console.onrender.com (login: user `frontdesk`, password in the submission form's private notes field, not in the public text)
+- Live product: https://frontdesk-console.onrender.com (login required; judges have the credentials)
 - Demo booking system (PitfieldDesk): https://pitfielddesk.onrender.com
 - Code: https://github.com/raphadery/computer-use-agents-hackathon-london (public from 15:20)
 - Demo video: `TODO` (recorded ~15:00; YouTube unlisted or Loom)
