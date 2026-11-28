@@ -1,4 +1,4 @@
-"""Frontdesk console: FastAPI backend (SPEC section 7).
+"""Xenia console: FastAPI backend (SPEC section 7).
 
 Run:  .\\.venv\\Scripts\\python -m uvicorn console.app:app --reload --port 8000
 Env:  FRONTDESK_AGENT=mock|h   PMS_URL=https://...   PMS_RESET_TOKEN=...
@@ -49,7 +49,7 @@ LIVE_EMAILS = {e.strip() for e in os.getenv("FRONTDESK_LIVE_EMAILS", "E6").split
 CONSOLE_PASSWORD = os.getenv("CONSOLE_PASSWORD", "")  # empty = no login (local dev)
 CONSOLE_USER = "frontdesk"
 
-app = FastAPI(title="Frontdesk console")
+app = FastAPI(title="Xenia console")
 
 
 @app.middleware("http")
@@ -67,7 +67,7 @@ async def require_login(request: Request, call_next):
                 ok = False
         if not ok:
             return Response("Login required", status_code=401,
-                            headers={"WWW-Authenticate": 'Basic realm="Frontdesk", charset="UTF-8"'})
+                            headers={"WWW-Authenticate": 'Basic realm="Xenia", charset="UTF-8"'})
     return await call_next(request)
 
 

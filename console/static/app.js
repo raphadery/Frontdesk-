@@ -1,4 +1,4 @@
-// Frontdesk console front end (vanilla JS, polls the backend).
+// Xenia console front end (vanilla JS, polls the backend).
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -83,7 +83,7 @@ function renderDetail() {
     html += humanCard(item.plan);
   } else if (s === "applying" || s === "verifying") {
     html += `<div class="card"><h4>Applying the changes you approved…</h4>
-      <p class="mail-meta">The agent is editing booking ${esc(item.approved_plan?.booking_ref || "")} in the PMS. Then Frontdesk checks every change.</p></div>`;
+      <p class="mail-meta">The agent is editing booking ${esc(item.approved_plan?.booking_ref || "")} in the PMS. Then Xenia checks every change.</p></div>`;
   } else if (s === "verified") {
     html += verifiedCard(item);
   } else if (s === "sent") {
