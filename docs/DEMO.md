@@ -90,7 +90,8 @@ E6 is the one live Analyse: about 40–50 s of agent time (it runs at the defaul
 **Replay links to keep in the fallback tab:**
 - E1 good Apply runs (CP2, deployed console, Verify green): https://platform.hcompany.ai/agents/sessions/aac2c311-c4eb-4cca-9b1b-276c9fd07edc · https://platform.hcompany.ai/agents/sessions/ce062fb1-8a6a-4640-8c48-86f95324d8af
 - E1 good run (T23 #1): analyse https://platform.hcompany.ai/agents/sessions/ddd46c66-5637-45a9-89e4-cae665331324 · apply https://platform.hcompany.ai/agents/sessions/7a0fe096-1677-47e1-9f50-4528468a82c9 (or the rehearsal run's **Full replay on H ↗**)
-- E6 needs_human: TODO, from the rehearsal.
+- E6 needs_human (rehearsal, deployed console, 33 s, no PMS change): https://platform.hcompany.ai/agents/sessions/26913c7c-c9cd-439c-bffb-33e9ad1b8651
+- E1 Apply (rehearsal, deployed console, 48 s, 4/4 green): https://platform.hcompany.ai/agents/sessions/fc786a21-77da-4cc5-bd20-b6d14bd6498c
 - Real PMS, the clip to show (T39, our Apply step on HotelDruid, 73 s, verified by code, clip timestamps in `experiments/REPORT_T39.md`): https://platform.hcompany.ai/agents/sessions/afe960f6-f5f7-44c6-8d5f-91e753e6d16c
 - Real PMS, older (T20): https://platform.hcompany.ai/agents/sessions/80a9a9fd-211e-4bb4-bd42-b4a1df1f6123 and https://platform.hcompany.ai/agents/sessions/25bea8f6-dafe-44e4-8b2c-053b8ac1ebac (`experiments/REPORT_T20.md`)
 
