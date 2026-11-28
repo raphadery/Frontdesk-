@@ -51,7 +51,7 @@ Python · FastAPI · Flask + SQLite · H Company Agents API (`h/web-surfer-flash
 
 ## Before submitting (15:20–15:45)
 - [ ] Repo public. `.env` was never committed (`git log --all -- .env` is empty, checked 13:25).
-- [ ] Add an MIT `LICENSE` (the showcase shows the licence from the repo).
+- [x] MIT `LICENSE` added (13:35).
 - [ ] README: fill the video and showcase links, and remove the "Submission checklist" and "Judging weights" sections (move them to NOTES).
 - [ ] Judges' login (decided 13:30: share the password): put user `frontdesk` + the password in the submit form's private field (or tell the organisers). Never in the showcase text, README or repo.
 - [ ] Check both Render services are awake (`/healthz`), then click Reset demo.
