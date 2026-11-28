@@ -149,6 +149,7 @@ Agent: `h/web-surfer-flash`. Switch to `h/web-surfer-pro` only if success < 4/5 
 5. **2:30 Impact + vision (30 s):** minutes saved per email × emails per day; works on any PMS because it uses the screen (QloApps clip if done).
 
 ## 11. Ask the sister (real data for the pitch and Q&A)
+**13:40: she is unreachable today. Only Q3 is answered (OPERA Cloud). Use the hedged lines ("dozens a day, a few minutes each"), never invented figures.**
 1. How many guest emails per day did reception handle, and how long did each take?
 2. What were the 5 most common requests?
 3. Which booking software did the hotels use (Opera, Mews, Protel, something older)? Did it have an API?

@@ -45,7 +45,7 @@ Python · FastAPI · Flask + SQLite · H Company Agents API (`h/web-surfer-flash
 - Live product: https://frontdesk-console.onrender.com (login required; judges have the credentials)
 - Demo booking system (PitfieldDesk): https://pitfielddesk.onrender.com
 - Code: https://github.com/raphadery/computer-use-agents-hackathon-london (public from 15:20)
-- Demo video: `TODO` (recorded ~15:00; YouTube unlisted or Loom)
+- Demo video: `TODO` (short, no length set by the organisers; aim for 60–90 s; YouTube unlisted or Loom)
 - Event: Computer Use Agents Hackathon, London
 
 ---
@@ -56,4 +56,3 @@ Python · FastAPI · Flask + SQLite · H Company Agents API (`h/web-surfer-flash
 - [ ] README: fill the video and showcase links, and remove the "Submission checklist" and "Judging weights" sections (move them to NOTES).
 - [ ] Judges' login (decided 13:30: share the password): put user `frontdesk` + the password in the submit form's private field (or tell the organisers). Never in the showcase text, README or repo.
 - [ ] Check both Render services are awake (`/healthz`), then click Reset demo.
-- [ ] Optional: the sister's real numbers (SPEC §11 Q1), if she answers.
