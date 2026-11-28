@@ -37,17 +37,17 @@ The script follows the timings in SPEC §10. The live demo clicks are in `docs/D
 
 ### 2:30 Impact + vision (30 s)
 > `TODO(sister)`: "N emails a day × M minutes is H hours of a receptionist's day." *Until then:* "That's hours of a receptionist's day, given back to the guests in front of them."
-> And because it works through the screen, it isn't tied to our demo system. Here it is editing a booking in HotelDruid, a real open-source hotel system we didn't build. *(Show the replay.)* Any booking software a person can use, Frontdesk can use.
+> And because it works through the screen, it isn't tied to our demo system. Here's the same agent, with the same instructions, in HotelDruid, a real open-source hotel system we didn't build. *(Show the ~20 s T39 clip.)* Note saved, old comment kept, checked by code, in about 70 seconds. Any booking software a person can use, Frontdesk can use.
 > Frontdesk: guest emails in, booking changes made, and the receptionist stays in charge.
 
 ---
 
 ## Numbers you can stand behind (for Q&A)
-All of these come from `experiments/REPORT_T22.md` (T22 + T23), `REPORT_T25.md` and `REPORT_T20.md`:
+All of these come from `experiments/REPORT_T22.md` (T22 + T23), `REPORT_T25.md`, `REPORT_T20.md` and `REPORT_T39.md`:
 - **Time:** **Apply about 45–50 s, under a minute**. CP2 on the deployed console: 3/3 E1 runs verified, 48/45/48 s of agent time, 51–55 s from the click. T25: 42–46 s, `experiments/REPORT_T25.md`. Analyse (~40–50 s) runs in the background when the email arrives, so the receptionist finds the approval card already waiting. About 25 s of each run is the cloud browser starting.
 - **Safety:** the refund email went to "needs a human" in **9/10** runs, and no run changed the PMS during Analyse. In T22, the one run where the agent edited a different booking had no booking reference (a null ref). The console now refuses to apply without a ref.
 - **Apply:** when it had the right booking ref and a correct plan, Apply wrote exactly the approved fields every time. The weak part is the **plan** (wrong ETA, a missing note), which is why a human approves and why each field is verified after.
-- **Real PMS:** HotelDruid public demo, **2/2** edits verified by code, ~120 s each.
+- **Real PMS:** HotelDruid public demo, **3/3** edits verified by code: T20 2/2 at ~120 s, and T39 1/1 at **73 s** with the shipped Apply settings (start_url + low effort), `experiments/REPORT_T39.md`.
 - Be honest about plan accuracy: E1 full loop 1/7 before the prompt fixes (T22), 2/3 after (T23; the miss proposed no change, so nothing wrong was written). The approval card is where the receptionist catches the rest.
 
 ## Likely questions
@@ -57,5 +57,5 @@ All of these come from `experiments/REPORT_T22.md` (T22 + T23), `REPORT_T25.md` 
 - **"Is it slow?"** The reading happens in the background when the email arrives, so the receptionist doesn't wait for it. After they approve, Apply takes under a minute, and they don't have to watch it. The receptionist spends ~10 seconds approving instead of ~M minutes doing it. `TODO(sister)` for M.
 - **"How do I know what the agent did?"** Every run has a **Full replay on H ↗** link. On E1, the "1 · Read booking on arrival" card shows it reading the PMS, read only, before anyone approved anything.
 - **"What about privacy / guest data?"** The agent only sees what a receptionist would see, in the hotel's own system. Nothing is sent to the guest without approval.
-- **"Does it work on other PMSs?"** Yes: HotelDruid replays (2/2). Adding a PMS means describing its screens in the prompt, not writing an integration.
+- **"Does it work on other PMSs?"** Yes: HotelDruid replays (3/3). Adding a PMS means describing its screens in the prompt, not writing an integration.
 - **"What's next?"** Read the hotel's real inbox, more request types (cancellations go to a human), and a pilot with one independent hotel.
