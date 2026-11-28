@@ -8,7 +8,11 @@ Usage:
 import os
 import sys
 
-import httpx
+import truststore
+
+truststore.inject_into_ssl()  # use the OS certificate store (works behind TLS-inspecting networks)
+
+import httpx  # noqa: E402
 from dotenv import load_dotenv
 from hai_agents import Client, HaiAgentsEnvironment
 

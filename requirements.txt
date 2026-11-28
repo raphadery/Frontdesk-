@@ -1,3 +1,4 @@
 hai-agents>=1.7.1
 python-dotenv
 httpx
+truststore
