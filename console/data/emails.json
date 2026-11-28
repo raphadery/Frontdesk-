@@ -1,0 +1,56 @@
+[
+  {
+    "id": "E1",
+    "from_name": "Claire Dupont",
+    "from_email": "claire.dupont@example.com",
+    "subject": "Early check-in today? (booking PH-1042)",
+    "body": "Hello,\n\nMy husband and I are arriving today for our anniversary weekend, booking PH-1042. Our train gets into King's Cross at 10:15, so would it be possible to check in around 11am? If the room isn't ready yet, could we at least leave our bags?\n\nIt's our 10th anniversary, so anything that makes it a little special would be lovely.\n\nThank you so much,\nClaire Dupont",
+    "booking_ref": "PH-1042",
+    "received_at": "2026-11-28T08:12:00"
+  },
+  {
+    "id": "E2",
+    "from_name": "Daniel Okafor",
+    "from_email": "d.okafor@example.com",
+    "subject": "Arriving late tonight",
+    "body": "Hi,\n\nOur flight from Lagos has been delayed and we have missed our connection in Amsterdam, so we won't land at Heathrow until about 22:00. We should get to the hotel around 23:30.\n\nPlease don't give our room away! Is there someone at reception that late, or how do we get the key?\n\nBest regards,\nDaniel Okafor",
+    "booking_ref": null,
+    "received_at": "2026-11-28T08:40:00"
+  },
+  {
+    "id": "E3",
+    "from_name": "Priya Patel",
+    "from_email": "priya.patel@example.com",
+    "subject": "Cot for our baby - PH-1057",
+    "body": "Hello,\n\nI booked a room for two adults (PH-1057), but we'll also be bringing our son, who is 1 year old. Could you add him to the booking and put a cot in the room?\n\nMany thanks,\nPriya Patel",
+    "booking_ref": "PH-1057",
+    "received_at": "2026-11-28T09:05:00"
+  },
+  {
+    "id": "E4",
+    "from_name": "Tomas Novak",
+    "from_email": "tomas.novak@example.com",
+    "subject": "One more night?",
+    "body": "Good morning,\n\nWe're enjoying London so much that we'd like to extend our stay. Would it be possible to stay one more night, in the same type of room? If it's the same room, even better, but it's not essential.\n\nPlease let me know the price.\n\nRegards,\nTomas Novak",
+    "booking_ref": null,
+    "received_at": "2026-11-28T09:31:00"
+  },
+  {
+    "id": "E5",
+    "from_name": "Giulia Rossi",
+    "from_email": "giulia.rossi@example.com",
+    "subject": "Allergy - booking PH-1063",
+    "body": "Dear team,\n\nBefore we arrive, please note that my husband has a severe nut allergy (he carries an EpiPen). Could you let the breakfast staff know, so his food is prepared without nuts?\n\nOur booking is PH-1063.\n\nGrazie mille,\nGiulia Rossi",
+    "booking_ref": "PH-1063",
+    "received_at": "2026-11-28T09:48:00"
+  },
+  {
+    "id": "E6",
+    "from_name": "Martin Grant",
+    "from_email": "m.grant@example.com",
+    "subject": "Refund request - misleading website",
+    "body": "Your website clearly said the room had a view of the canal. It doesn't. It looks onto a car park.\n\nI want a full refund for my stay, booking PH-1071. If I don't hear back today I will dispute the charge with my bank and leave a review saying exactly this.\n\nM. Grant",
+    "booking_ref": "PH-1071",
+    "received_at": "2026-11-28T10:02:00"
+  }
+]
