@@ -60,7 +60,7 @@ Sessions 2 and 3 (S2, S3) only pick up tasks assigned to them below.
 | T13 | Verify: compare PMS `/api/bookings/<ref>` with the plan, ✅/❌ | S1 | console/ | ✅ tested against real PMS JSON (scratch DB) |
 | T20 | Can `h/web-surfer-flash` find a booking and edit its notes in a public QloApps or HotelDruid demo? 2 runs each, nothing destructive | S2 | experiments/ | ready |
 | T21 | Write the 6 guest emails (SPEC §4) as `console/data/emails.json`: id, from_name, from_email, subject, body, booking_ref (or null), received_at | S2 | console/data/ only | ready |
-| T22 | Prompt tuning + harness: run Analyse and Apply 5× on E1, E2, E6 against the deployed PMS; success rate, time; propose prompt fixes | S2 | experiments/ | pending (needs T31, T11) |
+| T22 | Prompt tuning + harness: run Analyse and Apply 5× on E1, E2, E6 against the deployed PMS; success rate, time; propose prompt fixes | S2 | experiments/ | ▶ unblocked 11:55: import `console.h_agent` (HAgent, prompts, schemas), PMS https://pitfielddesk.onrender.com, ≤2 H slots, don't edit console/ |
 | T30 | Build the PitfieldDesk PMS exactly as SPEC §6 (Flask + SQLite, seed data, pages, JSON API, reset) | S3 | pms/ | ready |
 | T31 | Deploy the PMS on Render (free web service, root `pms/`) and put the public URL in your report | S3 + you | pms/ | pending (needs your Render account) |
 | T32 | PMS polish: audit log, "Booking saved" banner, dated look, `/healthz` | S3 | pms/ | pending |
