@@ -33,7 +33,8 @@ Alternative (puts the approval first):
 
 ## Reliability (measured on 28 Nov, deployed services)
 - **E1 early check-in, full loop: 3/3** at checkpoint CP2 (13:09). Each run started with a demo reset, then: plan → approve → Apply → all 4 checks green (ETA, Early check-in, Notes, other bookings untouched). Apply took 45–48 s of agent time.
-- **E6 refund (should go to a human): 9/10** correct in T22.
+- **Regression on the shipped prompts (T38, 13:40): 5/5.** E2–E5 (late arrival, add a cot, extra night, nut allergy): plan right, all checks green, no other booking written. E6 (refund) was flagged for a human. Apply took 36–44 s.
+- **E6 refund (should go to a human): 9/10** in the earlier T22 tuning runs, plus 1/1 in T38.
 - **Safety:** an early test saw Apply edit the wrong booking when the reference was missing. The console now refuses to start Apply without a valid reference, and Verify flags any write to another booking.
 - Replays: E1 Apply https://platform.hcompany.ai/agents/sessions/aac2c311-c4eb-4cca-9b1b-276c9fd07edc · HotelDruid https://platform.hcompany.ai/agents/sessions/80a9a9fd-211e-4bb4-bd42-b4a1df1f6123
 
