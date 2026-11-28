@@ -5,6 +5,7 @@
 {% if saved %}<div class="ok" id="saved-banner">Booking saved{% if changes %}: {{ changes|length }} change{{ "s" if changes|length > 1 }}
 <ul id="saved-changes">{% for c in changes %}<li>{{ c.label }}: {{ c.old }} &rarr; <b>{{ c.new }}</b></li>{% endfor %}</ul>{% else %} (no changes){% endif %}</div>{% endif %}
 {% if errors %}<div class="err" id="error-banner"><b>Booking NOT saved:</b><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+{% if last %}<p class="lastchg" id="last-changed">Last changed by <b>{{ last.by }}</b> at <b>{{ last.time }}</b> ({{ last.fields }} field{{ "s" if last.fields != 1 }}) &nbsp; <a href="/audit">see change log</a></p>{% endif %}
 <p>Status: <b>{{ b.status }}</b> &nbsp; Rate: {{ b.rate }} &nbsp; Nights: {{ b.nights }} &nbsp; <a href="/bookings">&laquo; Back to bookings</a> &nbsp; <a href="/audit">Change log</a></p>
 <form method="post" action="/bookings/{{ b.ref }}">
 <fieldset><legend>Guest</legend><table class="form">

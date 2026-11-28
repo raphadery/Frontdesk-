@@ -1,8 +1,36 @@
 {% extends "base.html" %}{% block title %}Change log{% endblock %}
+{% block head %}
+<meta http-equiv="refresh" content="10">
+<style>
+/* Projector view: big type, high contrast, one block per save. Scoped to this page only. */
+#audit h1 { font-size: 28px; margin: 6px 0 4px; }
+#audit .sub { font-size: 15px; color: #444; margin: 0 0 14px; }
+#audit .save { background: #fff; border: 2px solid #808080; margin: 0 0 14px; max-width: 1100px; }
+#audit .save.newest { border-color: #0a246a; box-shadow: 0 0 0 3px #ffd84d; }
+#audit .head { background: #0a246a; color: #fff; font-size: 20px; padding: 8px 12px; }
+#audit .head a { color: #fff; }
+#audit .head .by { float: right; font-size: 17px; }
+#audit table { border-collapse: collapse; width: 100%; font-size: 20px; }
+#audit td { padding: 8px 12px; border-top: 1px solid #ccc; vertical-align: top; }
+#audit td.f { font-weight: bold; width: 22%; white-space: nowrap; }
+#audit td.o { color: #8a0000; text-decoration: line-through; width: 30%; }
+#audit td.arrow { width: 3%; color: #666; }
+#audit td.n { color: #004d00; font-weight: bold; }
+#audit .empty { font-size: 22px; color: #555; background: #fff; border: 2px dashed #999; padding: 24px; max-width: 1100px; }
+</style>
+{% endblock %}
 {% block body %}
-<h1>Change log (all booking edits, newest first)</h1>
-<table class="grid"><tr><th>Time (UTC)</th><th>Booking</th><th>Field</th><th>Old value</th><th>New value</th></tr>
-{% for e in entries %}<tr><td>{{ e.time }}</td><td><a href="/bookings/{{ e.ref }}">{{ e.ref }}</a></td><td>{{ e.label }}</td><td>{{ e.old }}</td><td><b>{{ e.new }}</b></td></tr>
-{% else %}<tr><td colspan="5" class="muted">No changes since the last reset.</td></tr>{% endfor %}
-</table>
+<div id="audit">
+<h1>Change log</h1>
+<p class="sub">Every booking edit since the last reset, newest first. Times in UTC (= London time today). This page refreshes every 10 seconds.</p>
+{% for s in saves %}
+<div class="save{% if loop.first %} newest{% endif %}">
+  <div class="head"><b>{{ s.time }}</b> &nbsp; <a href="/bookings/{{ s.ref }}">{{ s.ref }}</a> &nbsp; {{ s.guest }}
+    <span class="by">by {{ s.by }}</span></div>
+  <table>{% for c in s.changes %}<tr><td class="f">{{ c.label }}</td><td class="o">{{ c.old }}</td><td class="arrow">&rarr;</td><td class="n">{{ c.new }}</td></tr>{% endfor %}</table>
+</div>
+{% else %}
+<div class="empty">No changes since the last reset.</div>
+{% endfor %}
+</div>
 {% endblock %}

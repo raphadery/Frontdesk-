@@ -27,6 +27,7 @@ FLAGS = [("early_check_in", "Early check-in"), ("late_checkout", "Late checkout"
 LABELS = {"guest_name": "Guest name", "email": "Email", "phone": "Phone", "adults": "Adults", "children": "Children",
           "room_type": "Room type", "room_no": "Room no.", "arrival_date": "Arrival date",
           "departure_date": "Departure date", "eta": "ETA", "notes": "Notes", **dict(FLAGS)}
+EDITOR_LABEL = os.getenv("PMS_EDITOR_LABEL", "Frontdesk agent")
 TITLES = {"mr", "mrs", "ms", "miss", "dr", "mx", "prof", "sir", "madam"}
 EDITABLE = ["guest_name", "email", "phone", "adults", "children", "room_type", "room_no",
             "arrival_date", "departure_date", "eta", "notes"] + [k for k, _ in FLAGS]
@@ -119,6 +120,16 @@ def last_save(ref: str, stamp: str) -> list[dict]:
              "old": pretty(r["field"], r["old"]), "new": pretty(r["field"], r["new"])} for r in rows]
 
 
+def last_changed(ref: str) -> dict | None:
+    """Latest save of this booking, from the audit log. The PMS can't tell who submitted the form; in the
+    demo the Frontdesk agent is the only writer, so every save gets EDITOR_LABEL."""
+    row = db().execute("SELECT max(ts) AS ts FROM audit WHERE ref=?", (ref,)).fetchone()
+    if not row or not row["ts"]:
+        return None
+    n = db().execute("SELECT count(*) FROM audit WHERE ref=? AND ts=?", (ref, row["ts"])).fetchone()[0]
+    return {"by": EDITOR_LABEL, "time": row["ts"][11:16], "fields": n}  # ts is UTC; London = GMT in Nov
+
+
 def pretty(field: str, value: str | None) -> str:
     if field in dict(FLAGS):
         return "Yes" if value == "1" else "No"
@@ -132,7 +143,7 @@ def booking(ref):
         return render_template("not_found.html", ref=ref), 404
     stamp = request.args.get("saved") or ""
     changes = last_save(b["ref"], stamp) if stamp else []
-    return render_template("booking.html", b=b, saved=bool(stamp), changes=changes,
+    return render_template("booking.html", b=b, saved=bool(stamp), changes=changes, last=last_changed(b["ref"]),
                            changed={c["key"] for c in changes},
                            errors=[], room_types=ROOM_TYPES, flags=FLAGS, rooms=all_rooms())
 
@@ -195,6 +206,7 @@ def save_booking(ref):
         for k, _ in FLAGS:
             shown[k] = bool(new[k])
         return render_template("booking.html", b=shown, saved=False, errors=errors, changes=[], changed=set(),
+                               last=last_changed(b["ref"]),
                                room_types=ROOM_TYPES, flags=FLAGS, rooms=all_rooms()), 400
     stamp = datetime.now(timezone.utc).isoformat(timespec="microseconds")  # unique per save
     conn = db()
@@ -211,10 +223,20 @@ def save_booking(ref):
 
 @app.get("/audit")
 def audit_page():
-    rows = db().execute("SELECT * FROM audit ORDER BY id DESC LIMIT 200").fetchall()
-    entries = [{"time": r["ts"][11:19], "ref": r["ref"], "label": LABELS.get(r["field"], r["field"]),
-                "old": pretty(r["field"], r["old"]), "new": pretty(r["field"], r["new"])} for r in rows]
-    return render_template("audit.html", entries=entries)
+    rows = db().execute(
+        """SELECT a.*, b.guest_name FROM audit a LEFT JOIN bookings b ON b.ref = a.ref
+           ORDER BY a.id DESC LIMIT 200""").fetchall()
+    # One group per save (same ts + ref), newest first, so the projector shows "who changed what, when".
+    saves: list[dict] = []
+    for r in rows:
+        if not saves or (saves[-1]["ts"], saves[-1]["ref"]) != (r["ts"], r["ref"]):
+            saves.append({"ts": r["ts"], "time": r["ts"][11:16], "ref": r["ref"], "guest": r["guest_name"] or "",
+                          "by": EDITOR_LABEL, "changes": []})
+        saves[-1]["changes"].append({"label": LABELS.get(r["field"], r["field"]),
+                                     "old": pretty(r["field"], r["old"]), "new": pretty(r["field"], r["new"])})
+    for s in saves:
+        s["changes"].reverse()  # form order within a save
+    return render_template("audit.html", saves=saves)
 
 
 @app.get("/favicon.ico")

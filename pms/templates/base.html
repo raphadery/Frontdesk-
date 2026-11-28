@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>{% block title %}PitfieldDesk{% endblock %} - PitfieldDesk v3.2</title>
+{% block head %}{% endblock %}
 <style>
 body { font-family: Verdana, Tahoma, Arial, sans-serif; font-size: 12px; background: #d4d0c8; margin: 0; color: #000; }
 #top { background: #0a246a; background: linear-gradient(to right, #0a246a, #3a6ea5); color: #fff; padding: 6px 10px; }
@@ -27,6 +28,7 @@ button, input[type=submit] { font-family: inherit; font-size: 12px; background: 
 .ok { background: #cfc; border: 1px solid #080; color: #050; padding: 6px 10px; margin-bottom: 10px; font-weight: bold; }
 .ok ul { margin: 4px 0 0; font-weight: normal; }
 .changed { background: #ffff99 !important; outline: 2px solid #e0b000; }
+.lastchg { background: #fff8d0; border: 1px solid #e0b000; padding: 4px 8px; display: inline-block; margin: 0 0 6px; }
 .err { background: #fcc; border: 1px solid #a00; color: #600; padding: 6px 10px; margin-bottom: 10px; }
 .st-Dirty { color: #a00; font-weight: bold; } .st-Clean { color: #060; } .st-Inspected { color: #060; font-weight: bold; }
 .st-Occupied { color: #00a; } .muted { color: #666; } a { color: #0a246a; }
