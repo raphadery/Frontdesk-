@@ -11,7 +11,17 @@ URLs:
 - PMS (PitfieldDesk): https://pitfielddesk.onrender.com
 - H platform: https://platform.hcompany.ai (sign in beforehand, same browser)
 
-Timing measured in T23 with the current prompts (`experiments/REPORT_T22.md`): **Analyse about 50 s, Apply about 55 s**. The full E1 loop takes about 1 min 45 s. T23 result: 2/3 full loops right; the third proposed no change (see Fallbacks). That is longer than the 80 s pitch slot, so talk over it (lines below) and don't wait in silence.
+**Timing (one source for every doc):** measured in T23 with the current prompts (`experiments/REPORT_T22.md`, split step by step in `experiments/REPORT_T25.md`). **Analyse about 50 s** (46–51 s), **Apply about 55 s** (52–56 s). The full E1 loop takes about 1 min 45 s. T23 result: 2/3 full loops right; the third proposed no change (see Fallbacks). About half of each run (~25 s) is H starting the browser before the agent sees its task, so prompt trims can't fix most of it.
+
+That is longer than the 80 s pitch slot. Two options:
+- **Pre-analysed (S1's plan, if it ships):** E1 is analysed before you go on stage, so the approval card is already waiting. Only Apply (~55 s) runs live. Talk over it.
+- **Full loop live:** start E1 at 0:30 and talk the problem over the agent's first steps (lines below). Don't wait in silence.
+
+## Video (assumption until the organisers confirm: 3 min pitch, 2–3 min video)
+- Record one clean E1 run (Analyse → approve → Apply → ✓ verified → Send reply) and one E6 run, at 125% zoom.
+- Keep the clicks and results at real speed. Speed up only the waiting parts (agent steps, page loads), and put a label on screen for the whole sped-up stretch: **"sped up ×N"**, with the real N (e.g. ~25 s of browser start at ×8 → about 3 s).
+- Show the real total once ("real time: Apply 55 s"), so nobody thinks the video hides how long it takes.
+- Rough cut for 2–3 min: problem 20 s · E1 Analyse (sped up) 20 s · approval card at real speed 25 s · Apply (sped up) 15 s · verify + reply 15 s · E6 needs-human 25 s · HotelDruid replay 15 s · close 15 s.
 
 ---
 
@@ -30,13 +40,13 @@ Timing measured in T23 with the current prompts (`experiments/REPORT_T22.md`): *
 |---|---|---|
 | Click **Claire Dupont, "Early check-in today?"** in the Guest inbox | The email opens | "Claire is arriving today for her anniversary and wants to check in at 11. The normal check-in time is 3 p.m." |
 | Click **Handle with agent** | The right column (**Agent**) starts the live screenshot, the step log, and "The agent is reading the booking in the PMS. Nothing will be changed without your approval." | "This is a real browser in the cloud, driven by H's agent. It's opening PitfieldDesk, a booking system with no API, the kind most independent hotels run." |
-| (wait, ~20 s) | The screenshot shows the bookings list, then PH-1042 | "It found her booking. Room 104, arriving today, check-in 3 p.m." |
-| (wait, ~20 s) | The screenshot shows the **Rooms** page | "Now it does what my sister did ten times a day: check housekeeping. Is room 104 ready? It's being cleaned, and it'll be ready at 11:30." |
+| (wait, ~30 s: H starts the browser, then opens the booking) | The screenshot shows PH-1042 | "It found her booking. Room 104, arriving today, check-in 3 p.m." |
+| (wait, ~10 s) | The screenshot shows the **Rooms** page | "Now it does what my sister did ten times a day: check housekeeping. Is room 104 ready? It's being cleaned, and it'll be ready at 11:30." |
 | (Analyse finishes, about 50 s total) | Approval card: "The agent proposes N changes to booking PH-1042", a facts list, and the Field / Now / Proposed / Why table | "Nothing has changed yet. It's a proposal: ETA from 15:00 to 11:30, because that's when the room is ready, Early check-in ticked, and the anniversary in the notes for the team. And a draft reply to Claire." |
 | **Check the Proposed ETA.** If it says **11:30**, leave it. If it says 11:00, click the input, type **11:30** and say the line in the right column → | | (If you edit it:) "And I'm in control. The guest asked for 11, but the room is only ready at 11:30, so I'll correct it." |
 | Optionally edit one word in **Draft reply to the guest** | | "The receptionist can change anything before it goes." |
 | Click **Approve & apply** | "Applying the changes you approved…", and a new live screenshot | "Now a second agent, with a narrower brief, makes exactly these changes in the booking form. Only these fields, only this booking." |
-| (wait, about 60 s) | The screenshot shows the edit form, typing, then Save | "While it types: this is the boring part of a receptionist's day. A couple of minutes per email, dozens of emails." |
+| (wait, about 55 s; the first ~25 s is H starting the browser) | The screenshot shows the edit form, typing, then Save | "While it types: this is the boring part of a receptionist's day. A couple of minutes per email, dozens of emails." |
 | (Verify) | **"✓ All changes verified in the PMS"** with ✅ per field | "And we don't trust the agent saying 'done'. The console reads the booking back from the PMS and checks every field. All green." |
 | (optional) Refresh the PH-1042 tab | ETA 11:30, Early check-in ✓, the note | "There it is in the hotel's own system." |
 | Click **Send reply** | "✓ Reply sent", and the inbox state shows **Replied** | "Reply sent. Two minutes, one click from the receptionist." |

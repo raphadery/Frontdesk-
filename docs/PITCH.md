@@ -7,14 +7,14 @@ The script follows the timings in SPEC §10. The live demo clicks are in `docs/D
 ---
 
 ### 0:00 Story (30 s)
-> My sister trained at Institut Lyfe, the old Paul Bocuse school in Lyon, and then worked front desk in hotels in Évian.
-> Every day, the same emails: "Can we check in early?", "Our flight's late", "Can we add a cot?".
-> Each one meant opening the booking software, finding the booking, checking whether the room was clean, changing two fields, and writing back.
+> Claire emails a small hotel: "It's our anniversary, can we check in early?" Nobody replies until evening. She arrives at 11, and nobody at the desk knows she asked.
+> Her request didn't get lost because people don't care. It got lost because someone has to retype every email into the booking software by hand.
+> My sister did that job, at the front desk of independent hotels in Évian. Every day: "Can we check in early?", "Our flight's late", "Can we add a cot?". Open the software, find the booking, check housekeeping, change two fields, write back.
 > `TODO(sister)`: "She told me it was N emails a day and about M minutes each." *Until she answers, say:* "Dozens a day, a few minutes each."
 
 ### 0:30 Problem (20 s)
-> You'd think software solves this. But independent hotels run booking systems with no API, or one only big chains can pay for.
-> So every integration tool skips them. The only interface is the screen the receptionist uses.
+> Our customer is the independent hotel. Its booking software has no API, or one only big chains can pay for, so every integration tool skips it.
+> The result: slow replies and forgotten requests for guests, and a receptionist retyping emails instead of looking after the guest in front of them. The only interface is the screen the receptionist uses.
 
 ### 0:50 Live demo (80 s)
 *Click Claire Dupont → Handle with agent. Talk over the agent (lines in DEMO.md).*
@@ -42,7 +42,7 @@ The script follows the timings in SPEC §10. The live demo clicks are in `docs/D
 
 ## Numbers you can stand behind (for Q&A)
 All of these come from `experiments/REPORT_T22.md` (T22 + T23) and `REPORT_T20.md`:
-- **Time:** Analyse ~50 s, Apply ~55 s, so under **2 minutes per email**. Most of it is the agent reading pages, and the receptionist doesn't wait on it.
+- **Time:** Analyse ~50 s (46–51 s), Apply ~55 s (52–56 s), measured in the T23 runs (`experiments/REPORT_T22.md`), so under **2 minutes per email**. Most of it is the agent reading pages, and the receptionist doesn't wait on it.
 - **Safety:** the refund email went to "needs a human" in **9/10** runs, and no run changed the PMS during Analyse. In T22, the one run where the agent edited a different booking had no booking reference (a null ref). The console now refuses to apply without a ref.
 - **Apply:** when it had the right booking ref and a correct plan, Apply wrote exactly the approved fields every time. The weak part is the **plan** (wrong ETA, a missing note), which is why a human approves and why each field is verified after.
 - **Real PMS:** HotelDruid public demo, **2/2** edits verified by code, ~120 s each.
