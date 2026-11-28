@@ -42,11 +42,11 @@ The script follows the timings in SPEC §10. The live demo clicks are in `docs/D
 
 ## Numbers you can stand behind (for Q&A)
 All of these come from `experiments/REPORT_T22.md` (T22 + T23) and `REPORT_T20.md`:
-- **Time:** Analyse ~50 s, Apply ~65 s, so about **2 minutes per email**. Most of it is the agent reading pages, and the receptionist doesn't wait on it.
+- **Time:** Analyse ~50 s, Apply ~55 s, so under **2 minutes per email**. Most of it is the agent reading pages, and the receptionist doesn't wait on it.
 - **Safety:** the refund email went to "needs a human" in **9/10** runs, and no run changed the PMS during Analyse. In T22, the one run where the agent edited a different booking had no booking reference (a null ref). The console now refuses to apply without a ref.
 - **Apply:** when it had the right booking ref and a correct plan, Apply wrote exactly the approved fields every time. The weak part is the **plan** (wrong ETA, a missing note), which is why a human approves and why each field is verified after.
 - **Real PMS:** HotelDruid public demo, **2/2** edits verified by code, ~120 s each.
-- Be honest if asked about plan accuracy before the prompt fixes: E1's full loop was right 1 in 7 runs in T22. The approval card is where the receptionist catches the rest.
+- Be honest about plan accuracy: E1 full loop 1/7 before the prompt fixes (T22), 2/3 after (T23; the miss proposed no change, so nothing wrong was written). The approval card is where the receptionist catches the rest.
 
 ## Likely questions
 - **"What if it gets it wrong?"** Nothing changes until a person approves. Every proposed field is shown as now → proposed with a reason, and it's editable. After Apply, the console reads the PMS back and marks each field ✅ or ❌. It won't let you send a reply if a field failed.

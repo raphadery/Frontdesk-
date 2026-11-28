@@ -1,0 +1,7 @@
+healthz: ok
+[E1#1] ok=True analyse done 48.0s plan_ok=True [] | apply done 52.0s []
+[E1#2] ok=False analyse done 48.0s plan_ok=True [] | apply - -s 
+[E1#3] ok=True analyse done 50.0s plan_ok=True [] | apply done 56.0s []
+
+=== Summary ===
+E1: 2/3 fully ok, plan ok 3/3

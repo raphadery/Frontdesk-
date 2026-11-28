@@ -140,6 +140,34 @@ Cause: 3/8 had no Notes change, and 2/8 proposed no change at all.
 ```
 Fix 7 (optional, more code): in Verify, read `/api/audit` and show any row whose `ref` isn't this booking as ❌ "agent wrote to another booking". This is what `other_writes()` in the harness does.
 
+## T23: 3× E1 analyse+apply after S1's fixes (evidence for CP2)
+Run at 12:40–12:50 against https://pitfielddesk.onrender.com, with `console/h_agent.py` at **afcca69**, which has S1's version of fixes 1–6. It uses the console's own HAgent, Analyse then Apply, and verifies with `/api/bookings/PH-1042` + `/api/audit`. Command: `s2_reliability.py --emails E1 --trials 3 --out s2_t23_e1.jsonl`.
+
+**Result: 2/3 full loops right. 3/3 plans had the right facts, but 1 proposed no changes.** Before the fixes, T22 E1 was 1/7.
+
+| # | Plan (Analyse) | Analyse | Apply | PMS after (read by code) | Other bookings written | Replays |
+|---|---|---|---|---|---|---|
+| 1 | ETA 11:30, Early check-in Yes, Notes "Early check-in requested 11:00, room ready 11:30. 10th anniversary." | 48 s | 52 s | ✅ all 3 fields, nothing else changed | none | [analyse](https://platform.hcompany.ai/agents/sessions/ddd46c66-5637-45a9-89e4-cae665331324) · [apply](https://platform.hcompany.ai/agents/sessions/7a0fe096-1677-47e1-9f50-4528468a82c9) |
+| 2 | **changes = null**, facts = null, a good reply ("Room 104 will be ready for you at 11:30", anniversary) | 48 s | not started | unchanged | none | [analyse](https://platform.hcompany.ai/agents/sessions/3ca94553-5c1f-4a19-90b4-2e4a6ab0a58b) |
+| 3 | ETA 11:30, Early check-in Yes, Notes "Early check-in requested 11:00, room ready 11:30. Anniversary." | 50 s | 56 s | ✅ all 3 fields, nothing else changed | none | [analyse](https://platform.hcompany.ai/agents/sessions/8c719cfa-b6b0-4b7d-9cc0-c8a2e5e3cf34) · [apply](https://platform.hcompany.ai/agents/sessions/19f77a92-a652-462c-9d21-3dcf1d123d7c) |
+
+- **The time per email is about 1 min 40 s of agent time.** Analyse takes 48–50 s and Apply 52–56 s. Add a few seconds for the console's Verify.
+- **booking_ref was "PH-1042" in 3/3.** In T22 it was null in about half the runs, so Fix 4 works. No needs_human on E1 in 3/3.
+- **New failure mode, trial 2:** the agent answered in the reply but left `changes` null. In the console, that shows "The agent proposes 0 changes… No change needed in the PMS". There is nothing to approve, and the receptionist can't add rows. The harness scored it `plan_ok=True` because it didn't check for this. Scoring is fixed now (`no changes proposed`); the jsonl keeps the old flag. For the demo: **Reject → Try again** (DEMO.md fallback).
+- Earlier, a 3× run with the **pre-fix** prompts was stopped after 2 trials: 1 needs_human, 1 ok. It's kept as `s2_t23_e1_oldprompts.*` and is not counted here.
+- PH-1042 was restored to its seed after each trial (`restored_after = true` ×3).
+
+### Fix 8 (suggested, for trial 2): changes are required when the guest asked for something recordable
+```diff
+--- a/console/h_agent.py
++++ b/console/h_agent.py
+@@ Plan rules (after the "Only propose what the guest asked for" line)
+   Only propose what the guest asked for and the PMS allows. No change needed: changes = null.
++  If your draft_reply promises or confirms anything (a time, a request noted, an occasion), the matching changes MUST be in
++  changes: the reply must never say more than the booking will show. facts must list what you checked (never null).
+```
+A cheap console-side net: if `needs_human` is false, `changes` is empty and the email mentions a time or request, show **Try again** next to Approve with "The agent proposed no change". Optional.
+
 ## Per-email detail (`s2_reliability_results.jsonl`)
 
 ### E1 (PH-1042, expected ETA 11:30, Early check-in ✓, Notes mention the anniversary): 1/7

@@ -11,7 +11,7 @@ URLs:
 - PMS (PitfieldDesk): https://pitfielddesk.onrender.com
 - H platform: https://platform.hcompany.ai (sign in beforehand, same browser)
 
-Timing measured in T22/T23 (`experiments/REPORT_T22.md`): **Analyse about 50 s (36–70 s), Apply about 65 s (44–76 s)**. The full E1 loop takes about 2 minutes. That is longer than the 80 s pitch slot, so talk over it (lines below) and don't wait in silence.
+Timing measured in T23 with the current prompts (`experiments/REPORT_T22.md`): **Analyse about 50 s, Apply about 55 s**. The full E1 loop takes about 1 min 45 s. T23 result: 2/3 full loops right; the third proposed no change (see Fallbacks). That is longer than the 80 s pitch slot, so talk over it (lines below) and don't wait in silence.
 
 ---
 
@@ -58,15 +58,16 @@ On stage, E6 takes ~50 s of agent time. If you're short of time, start E6 right 
 |---|---|---|
 | **H is slow** | Analyse still running after **90 s**, or Apply after **120 s** | Keep talking for 30 s more (the time limit is 300 s). Then switch to the fallback tab: "Here's the same run from this morning", and play the replay of a good E1 run. Don't wait in silence. |
 | **H fails / error** | The card shows an error and **Try again** | Click **Try again** once. If it fails again, use the replay or video. |
-| **E1 says "needs a human"** (happened in 2 of 10 T22/T23 E1 runs) | ⚠ card on E1 | "It wasn't sure, so it asked. That's the safe failure." Click **Try again**. If you're short of time, go to the replay. |
-| **E1 plan is wrong** (ETA 11:00, or no Early check-in tick: about 4/10 runs before the prompt fixes) | The Proposed column | Edit the Proposed values to ETA **11:30** and Early check-in **Yes** before **Approve & apply**. Use the "I'm in control" line. That's the product story, not a failure. |
+| **E1 proposes 0 changes** (1 of 3 T23 runs: good reply, but "No change needed in the PMS") | Approval card with no table | "It wrote the reply but didn't propose the booking edit, so I won't approve that." Click **Reject**, then **Try again**. If you're short of time, use the replay. |
+| **E1 says "needs a human"** (1 of 7 in T22, before the prompt fixes; 0 of 3 since) | ⚠ card on E1 | "It wasn't sure, so it asked. That's the safe failure." Click **Try again**. If you're short of time, go to the replay. |
+| **E1 plan is wrong** (ETA 11:00, or no Early check-in tick: 3/7 in T22 before the prompt fixes; 0/3 since) | The Proposed column | Edit the Proposed values to ETA **11:30** and Early check-in **Yes** before **Approve & apply**. Use the "I'm in control" line. That's the product story, not a failure. |
 | **Apply shows a ❌** | "Send reply" is disabled | "The check caught it. It won't let me send a reply that promises something the PMS doesn't show." Click **Run again**. |
 | **Console asleep / 502** | Spinner for 30–60 s | Wait. It's Render waking up. This is why you ping it 2 min before. If it was restarted, its state was reset, which is fine because it's a clean inbox. |
 | **Wrong booking edited** (never seen with a valid ref; seen once in T22 with a null ref, now blocked by the console's guard) | — | Don't improvise. Use the replay/video. Afterwards, Reset demo. |
 | **Total loss** (network down) | — | Pre-recorded video. Then show the replay links on H, which are recorded sessions, so they work as long as platform.hcompany.ai is reachable. |
 
 **Replay links to keep in the fallback tab:**
-- E1 good run: TODO. Take the **Full replay on H ↗** link from the rehearsal run, or the `replay` field of an `ok: true` E1 row in `experiments/s2_t23_e1.jsonl`.
+- E1 good run (T23 #1): analyse https://platform.hcompany.ai/agents/sessions/ddd46c66-5637-45a9-89e4-cae665331324 · apply https://platform.hcompany.ai/agents/sessions/7a0fe096-1677-47e1-9f50-4528468a82c9 (or the rehearsal run's **Full replay on H ↗**)
 - E6 needs_human: TODO, from the rehearsal.
 - Real PMS (HotelDruid, an open-source PMS we didn't build): https://platform.hcompany.ai/agents/sessions/80a9a9fd-211e-4bb4-bd42-b4a1df1f6123 and https://platform.hcompany.ai/agents/sessions/25bea8f6-dafe-44e4-8b2c-053b8ac1ebac (`experiments/REPORT_T20.md`)
 

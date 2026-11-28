@@ -130,6 +130,8 @@ def score_plan(eid: str, plan: dict | None) -> list[str]:
     changes = plan.get("changes") or []
     if exp["needs_human"] and changes:
         probs.append(f"{len(changes)} change(s) proposed for a needs_human email")
+    if exp["after"] and not exp["needs_human"] and not plan.get("needs_human") and not changes:
+        probs.append("no changes proposed")  # console shows "No change needed", nothing to approve (T23 E1#2)
     if not (plan.get("draft_reply") or "").strip():
         probs.append("empty draft_reply")
     return probs
