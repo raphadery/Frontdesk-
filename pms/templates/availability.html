@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Availability{% endblock %}
+{% block body %}
+<h1>Availability for the night of {{ night.strftime('%A %d %B %Y') }}</h1>
+<form action="/availability" method="get">Night of (YYYY-MM-DD): <input type="text" name="date" value="{{ night.isoformat() }}" size="12"> <input type="submit" value="Show">
+&nbsp; <a href="/availability?date={{ prev.isoformat() }}">&laquo; previous night</a> | <a href="/availability?date={{ next.isoformat() }}">next night &raquo;</a></form>
+<table class="grid" style="margin-top:8px"><tr><th>Room type</th><th>Free rooms</th><th>Free / total</th></tr>
+{% for t, free in grouped.items() %}<tr><td><b>{{ t }}</b></td><td>{% for r in free %}{{ r.room_no }}{% if not loop.last %}, {% endif %}{% else %}<span class="muted">none (fully booked)</span>{% endfor %}</td><td>{{ free|length }} / {{ totals[t] }}</td></tr>{% endfor %}
+</table>
+<p class="muted">A room is free for a night if no booking covers that night (arrival on or before, departure after).</p>
+{% endblock %}

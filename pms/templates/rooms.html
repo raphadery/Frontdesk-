@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Rooms{% endblock %}
+{% block body %}
+<h1>Housekeeping - room status ({{ today.strftime('%d %b %Y') }})</h1>
+<table class="grid"><tr><th>Room</th><th>Type</th><th>Floor</th><th>Status</th><th>Ready at</th><th>Arriving today</th><th>Housekeeping note</th></tr>
+{% for r in rows %}<tr><td><b>{{ r.room_no }}</b></td><td>{{ r.room_type }}</td><td>{{ r.floor }}</td><td class="st-{{ r.status }}">{{ r.status }}</td><td>{{ r.ready_at or "-" }}</td><td>{% if r.arriving %}{{ r.arriving }}{% else %}<span class="muted">-</span>{% endif %}</td><td>{{ r.hk_note }}</td></tr>{% endfor %}
+</table>
+<p class="muted">Clean = cleaned, not yet inspected. Inspected = ready for arrival. Dirty = being cleaned, see "Ready at". Standard check-in from 15:00.</p>
+{% endblock %}

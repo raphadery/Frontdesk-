@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Bookings{% endblock %}
+{% block body %}
+<h1>Bookings</h1>
+<form action="/bookings" method="get">Search (guest name, email or booking ref): <input type="text" name="q" value="{{ q }}" size="30"> <input type="submit" value="Search">{% if q %} <a href="/bookings">Show all</a>{% endif %}</form>
+<p class="muted">{{ rows|length }} booking(s){% if q %} matching "{{ q }}"{% endif %}.</p>
+<table class="grid"><tr><th>Ref</th><th>Guest</th><th>Arrival</th><th>Departure</th><th>Nights</th><th>Room</th><th>Type</th><th>Status</th></tr>
+{% for b in rows %}<tr><td><a href="/bookings/{{ b.ref }}">{{ b.ref }}</a></td><td>{{ b.guest_name }}</td><td>{{ b.arrival_date }}</td><td>{{ b.departure_date }}</td><td>{{ b.nights }}</td><td>{{ b.room_no }}</td><td>{{ b.room_type }}</td><td>{{ b.status }}</td></tr>
+{% else %}<tr><td colspan="8" class="muted">No bookings found.</td></tr>{% endfor %}
+</table>
+{% endblock %}

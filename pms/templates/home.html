@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}Home{% endblock %}
+{% block body %}
+<h1>Front desk overview - {{ today.strftime('%A %d %B %Y') }}</h1>
+<form action="/bookings" method="get">Find booking (name or ref): <input type="text" name="q" size="25"> <input type="submit" value="Search"></form>
+<p>Guests in house: <b>{{ in_house }}</b> &nbsp; Arrivals today: <b>{{ arrivals|length }}</b> &nbsp; Departures today: <b>{{ departures|length }}</b></p>
+<h2>Arrivals today</h2>
+<table class="grid"><tr><th>Ref</th><th>Guest</th><th>Room</th><th>Type</th><th>Nights</th><th>ETA</th><th>Status</th></tr>
+{% for b in arrivals %}<tr><td><a href="/bookings/{{ b.ref }}">{{ b.ref }}</a></td><td>{{ b.guest_name }}</td><td>{{ b.room_no }}</td><td>{{ b.room_type }}</td><td>{{ b.nights }}</td><td>{{ b.eta }}</td><td>{{ b.status }}</td></tr>
+{% else %}<tr><td colspan="7" class="muted">No arrivals.</td></tr>{% endfor %}
+</table>
+<h2>Departures today</h2>
+<table class="grid"><tr><th>Ref</th><th>Guest</th><th>Room</th><th>Arrived</th><th>Late checkout</th><th>Status</th></tr>
+{% for b in departures %}<tr><td><a href="/bookings/{{ b.ref }}">{{ b.ref }}</a></td><td>{{ b.guest_name }}</td><td>{{ b.room_no }}</td><td>{{ b.arrival_date }}</td><td>{{ "Yes" if b.late_checkout else "No" }}</td><td>{{ b.status }}</td></tr>
+{% else %}<tr><td colspan="6" class="muted">No departures.</td></tr>{% endfor %}
+</table>
+{% endblock %}

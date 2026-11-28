@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% block title %}Booking {{ b.ref }}{% endblock %}
+{% block body %}
+<h1>Booking {{ b.ref }} - {{ b.guest_name }}</h1>
+{% if saved %}<div class="ok" id="saved-banner">Booking saved</div>{% endif %}
+{% if errors %}<div class="err" id="error-banner"><b>Booking NOT saved:</b><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+<p>Status: <b>{{ b.status }}</b> &nbsp; Rate: {{ b.rate }} &nbsp; Nights: {{ b.nights }} &nbsp; <a href="/bookings">&laquo; Back to bookings</a></p>
+<form method="post" action="/bookings/{{ b.ref }}">
+<fieldset><legend>Guest</legend><table class="form">
+<tr><td class="l"><label for="guest_name">Guest name</label></td><td><input type="text" id="guest_name" name="guest_name" value="{{ b.guest_name }}" size="30"></td></tr>
+<tr><td class="l"><label for="email">Email</label></td><td><input type="text" id="email" name="email" value="{{ b.email }}" size="30"></td></tr>
+<tr><td class="l"><label for="phone">Phone</label></td><td><input type="text" id="phone" name="phone" value="{{ b.phone }}" size="20"></td></tr>
+<tr><td class="l"><label for="adults">Adults</label></td><td><input type="number" id="adults" name="adults" value="{{ b.adults }}" min="1" max="6" style="width:50px"></td></tr>
+<tr><td class="l"><label for="children">Children</label></td><td><input type="number" id="children" name="children" value="{{ b.children }}" min="0" max="6" style="width:50px"></td></tr>
+</table></fieldset>
+<fieldset><legend>Stay</legend><table class="form">
+<tr><td class="l"><label for="room_type">Room type</label></td><td><select id="room_type" name="room_type">{% for t in room_types %}<option value="{{ t }}" {% if t == b.room_type %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></td></tr>
+<tr><td class="l"><label for="room_no">Room no.</label></td><td><select id="room_no" name="room_no">{% for r in rooms %}<option value="{{ r.room_no }}" {% if r.room_no == b.room_no %}selected{% endif %}>{{ r.room_no }} ({{ r.room_type }})</option>{% endfor %}</select></td></tr>
+<tr><td class="l"><label for="arrival_date">Arrival date</label></td><td><input type="text" id="arrival_date" name="arrival_date" value="{{ b.arrival_date }}" size="12"> <span class="muted">YYYY-MM-DD</span></td></tr>
+<tr><td class="l"><label for="departure_date">Departure date</label></td><td><input type="text" id="departure_date" name="departure_date" value="{{ b.departure_date }}" size="12"> <span class="muted">YYYY-MM-DD</span></td></tr>
+<tr><td class="l"><label for="eta">ETA (HH:MM)</label></td><td><input type="text" id="eta" name="eta" value="{{ b.eta }}" size="6"> <span class="muted">expected arrival time, 24h</span></td></tr>
+</table></fieldset>
+<fieldset><legend>Requests</legend>
+{% for k, label in flags %}<label><input type="checkbox" id="{{ k }}" name="{{ k }}" {% if b[k] %}checked{% endif %}> {{ label }}</label> &nbsp;&nbsp; {% endfor %}
+</fieldset>
+<fieldset><legend><label for="notes">Notes</label></legend>
+<textarea id="notes" name="notes" rows="4" cols="70">{{ b.notes }}</textarea>
+</fieldset>
+<input type="submit" value="Save booking">
+</form>
+{% endblock %}
