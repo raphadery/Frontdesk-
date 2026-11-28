@@ -11,6 +11,7 @@ Env: PMS_URL (public URL of PitfieldDesk; H agents cannot reach localhost),
 from __future__ import annotations
 
 import os
+import re
 import threading
 import time
 import uuid
@@ -46,7 +47,7 @@ class Change(BaseModel):
 
 class Plan(BaseModel):
     booking_ref: Optional[str] = None
-    booking_found: bool
+    booking_found: bool = True  # agents sometimes leave it out (2/25 plans lost in T22)
     facts: Optional[list[str]] = None
     changes: Optional[list[Change]] = None
     draft_reply: str
@@ -82,7 +83,10 @@ Steps:
 1. {find}
 2. Read the booking: guest, dates, room no., room type, ETA, the checkboxes and Notes.
 3. Only if needed for this request:
-   - early check-in or room readiness: open {pms}/rooms and read the housekeeping status and "ready at" time of the booked room;
+   - early check-in or room readiness: open {pms}/rooms and read the housekeeping status and "ready at" time of the booked room.
+     If the guest wants to arrive BEFORE the room is ready, propose ETA = the room's "ready at" time (not the guest's time),
+     tick "Early check-in" (Yes), and add the request and any occasion to Notes (e.g. "Early check-in requested 11:00, room ready 11:30. Anniversary.").
+     If the room is ready before the guest's time, propose ETA = the guest's time and tick "Early check-in".
    - extra night or date change: a night is named by its date, and a stay from 25 Nov to 29 Nov covers the nights of 25, 26, 27 and 28 Nov.
      So ONE MORE NIGHT at the end = the night of the CURRENT departure date. Open {pms}/availability?date=<current departure date>
      and check whether the booked room is listed as free. If it is, propose only the new Departure date. If it is not, say so in facts
@@ -90,21 +94,35 @@ Steps:
 4. Answer with a plan.
 
 Plan rules:
-- booking_ref: the reference of the booking you found, e.g. "PH-1042" (null only if there is no booking).
+- booking_ref: ALWAYS the exact reference shown on the booking page you opened, e.g. "PH-1042". Never null when you found the booking.
+- booking_found: true if you opened the guest's booking, else false.
 - facts: short facts you checked, e.g. "Room 104 is Dirty, ready at 11:30".
 - changes: the edits the receptionist should make in the booking form. Use only these field names: {", ".join(FIELD_LABELS)}.
   current = value now, proposed = new value. Checkboxes ({", ".join(sorted(CHECKBOXES))}): "Yes" or "No". ETA: HH:MM, 24h. Dates: YYYY-MM-DD.
   Notes: proposed is the complete new Notes text (keep the existing text, add the new information at the end).
+  A new arrival time from the guest ALWAYS gives two changes: ETA = that time, and a Notes line with the time and the reason
+  (e.g. "Late arrival ~23:30, flight delayed."). If it is after reception closes, add the key-safe arrangement to that Notes line.
+  The key safe is not a reason to propose no change.
   Only propose what the guest asked for and the PMS allows. No change needed: changes = null.
 - needs_human = true, with changes = null and a reason, for: refunds, payments, discounts or compensation, complaints, cancellations, legal or medical questions beyond writing a note, or anything you cannot check in PitfieldDesk.
-  An allergy or dietary need is NOT needs_human: propose adding it to Notes.
+  An allergy or dietary need is NOT needs_human: propose adding it to Notes. A special occasion (anniversary, birthday,
+  honeymoon) or "make it special" is NOT needs_human and NOT compensation: put it in Notes and mention it warmly in the reply.
 - draft_reply: a warm, short reply to the guest in the language of their email, signed "Reception, The Pitfield".
   Promise only what you saw in PitfieldDesk (e.g. a room ready time). For needs_human, write a polite holding reply saying the manager will reply today.
+- Use plain ASCII punctuation in every text: "-" not en/em dashes, straight quotes.
 """
 
 
+def valid_ref(v: Any) -> Optional[str]:
+    """A real booking reference, or None ("None"/"null"/"" from the agent count as missing)."""
+    s = str(v or "").strip().upper()
+    return s if re.fullmatch(r"PH-\d{3,5}", s) else None
+
+
 def apply_prompt(pms: str, plan: dict[str, Any]) -> str:
-    ref = plan.get("booking_ref")
+    ref = valid_ref(plan.get("booking_ref"))
+    if not ref:  # never let the agent pick a booking itself (T22: it edited PH-1031 instead)
+        raise ValueError(f"no valid booking reference ({plan.get('booking_ref')!r})")
     lines = []
     for c in plan.get("changes") or []:
         field, value = c["field"].strip(), str(c["proposed"]).strip()
@@ -119,6 +137,7 @@ def apply_prompt(pms: str, plan: dict[str, Any]) -> str:
 The receptionist approved these changes. Make exactly these changes and nothing else.
 
 1. Open {pms}/bookings/{ref}
+   If that page shows no booking, STOP: answer saved = false with the problem. Never search for or open another booking.
 2. Make these changes:
 {chr(10).join(lines)}
 3. Do not change any other field. Do not open or edit any other booking. Do not press Enter in the fields.
@@ -201,7 +220,11 @@ class HAgent:
         if kind == "analyse":
             prompt, schema = analyse_prompt(self.pms, email), Plan
         else:
-            prompt, schema = apply_prompt(self.pms, plan or {}), ApplyResult
+            try:
+                prompt, schema = apply_prompt(self.pms, plan or {}), ApplyResult
+            except ValueError as exc:
+                run.status, run.error, run.finished = "failed", str(exc), time.time()
+                return run
         run.steps = [{"i": 0, "text": "Starting an H agent session…"}]
         threading.Thread(target=self._work, args=(run, prompt, schema), daemon=True).start()
         return run

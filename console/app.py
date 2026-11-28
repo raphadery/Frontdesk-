@@ -177,8 +177,8 @@ def apply(email_id: str, body: ApprovedPlan) -> dict[str, Any]:
     if item["state"] != "awaiting_approval":
         raise HTTPException(409, f"email is {item['state']}, not awaiting approval")
     plan = body.model_dump()
-    plan["booking_ref"] = (plan.get("booking_ref") or (item["plan"] or {}).get("booking_ref")
-                           or item["email"].get("booking_ref"))
+    plan["booking_ref"] = (_valid_ref(plan.get("booking_ref")) or _valid_ref((item["plan"] or {}).get("booking_ref"))
+                           or _valid_ref(item["email"].get("booking_ref")))
     if plan.get("changes") and not plan["booking_ref"]:
         raise HTTPException(422, "no booking reference: cannot apply changes")
     item["approved_plan"] = plan
@@ -233,6 +233,12 @@ def cancel_run(run_id: str) -> dict[str, Any]:
     return run.public()
 
 
+def _valid_ref(v: Any) -> str | None:
+    """A real booking reference, or None: agents return null, "None" or "null" (T22)."""
+    s = str(v or "").strip().upper()
+    return s if re.fullmatch(r"PH-\d{3,5}", s) else None
+
+
 def _ref_from_plan(plan: dict[str, Any]) -> str | None:
     """Recover the booking ref from the agent's own facts, e.g. 'Booking PH-1039: Tomas Novak…'."""
     refs = {m.upper() for f in (plan.get("facts") or []) for m in re.findall(r"\bPH-\d{3,5}\b", str(f), re.I)}
@@ -242,8 +248,8 @@ def _ref_from_plan(plan: dict[str, Any]) -> str | None:
 def on_run_finished(item: dict[str, Any], run: Run) -> None:
     if run.kind == "analyse" and item["state"] == "analysing":
         if run.status == "done" and run.result:
-            if not run.result.get("booking_ref"):  # agents sometimes leave it null
-                run.result["booking_ref"] = item["email"].get("booking_ref") or _ref_from_plan(run.result)
+            run.result["booking_ref"] = (_valid_ref(run.result.get("booking_ref"))  # agents often leave it null
+                                         or _valid_ref(item["email"].get("booking_ref")) or _ref_from_plan(run.result))
             item["plan"] = run.result
             set_state(item, "needs_human" if run.result.get("needs_human") else "awaiting_approval")
         else:
