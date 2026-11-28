@@ -14,11 +14,12 @@ The script follows the timings in SPEC §10. The live demo clicks are in `docs/D
 
 ### 0:30 Problem (20 s)
 > Our customer is the independent hotel. Its booking software has no API, or one only big chains can pay for, so every integration tool skips it.
+> The hotels my sister worked in ran OPERA Cloud, one of the most common hotel PMSs. It's a web app, which is exactly what our agent drives: no integration project, it uses the screen the receptionist already uses.
 > The result: slow replies and forgotten requests for guests, and a receptionist retyping emails instead of looking after the guest in front of them. The only interface is the screen the receptionist uses.
 
 ### 0:50 Live demo (80 s)
 *Click Claire Dupont. Her approval card is already waiting: the console analysed her email when it arrived (pre-analyse, see DEMO.md).*
-> This is Frontdesk. Claire wants to check in at 11 for her anniversary. When her email arrived, an H agent already handled the reading.
+> This is Frontdesk. Our demo booking system stands in for that screen. Claire wants to check in at 11 for her anniversary. When her email arrived, an H agent already handled the reading.
 *(Optional, ~15 s: open "Full replay on H ↗" on the "1 · Read booking on arrival" card.)*
 > It opened the hotel's booking system in a real browser, with no API, found her booking, and checked housekeeping: room 104 is ready at 11:30.
 *Point at the approval card.*
@@ -52,6 +53,7 @@ All of these come from `experiments/REPORT_T22.md` (T22 + T23), `REPORT_T25.md` 
 ## Likely questions
 - **"What if it gets it wrong?"** Nothing changes until a person approves. Every proposed field is shown as now → proposed with a reason, and it's editable. After Apply, the console reads the PMS back and marks each field ✅ or ❌. It won't let you send a reply if a field failed.
 - **"Why not just use the PMS API?"** Most independent hotels don't have one, or it costs more than the hotel. The screen is the one interface every PMS has.
+- **"Why not use OPERA's API?"** It exists (Oracle's integration platform, OHIP). But connecting a hotel to it is an integration project, with fees for each hotel. Frontdesk works on day one through the screen the receptionist already uses. It also works on the older PMSs many independents run (HotelDruid replay). *Don't claim we ran on OPERA: we didn't. Don't quote OHIP prices either: we haven't checked them.*
 - **"Is it slow?"** The reading happens in the background when the email arrives, so the receptionist doesn't wait for it. After they approve, Apply takes about 45 s, and they don't have to watch it. The receptionist spends ~10 seconds approving instead of ~M minutes doing it. `TODO(sister)` for M.
 - **"How do I know what the agent did?"** Every run has a **Full replay on H ↗** link. On E1, the "1 · Read booking on arrival" card shows it reading the PMS, read only, before anyone approved anything.
 - **"What about privacy / guest data?"** The agent only sees what a receptionist would see, in the hotel's own system. Nothing is sent to the guest without approval.
