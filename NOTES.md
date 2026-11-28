@@ -51,7 +51,7 @@ Sessions 2 and 3 (S2, S3) only pick up tasks assigned to them below.
 | T1 | Pick the idea | S1 | — | ✅ Frontdesk |
 | T2 | Delay Repay feasibility | S2 | experiments/ | ✅ done (backup idea) |
 | T3 | Council forms feasibility | S3 | experiments/ | ✅ done (conditional go) |
-| T10 | Console skeleton: FastAPI + index.html, 3-column layout, inbox from `console/data/emails.json`, mocked agent | S1 | console/ | ⏳ next |
+| T10 | Console skeleton: FastAPI + index.html, 3-column layout, inbox from `console/data/emails.json`, mocked agent | S1 | console/ | ✅ done (mock mode works end to end) |
 | T11 | Analyse: session 1 (read only) → Plan schema → approval card | S1 | console/ | pending (needs T31) |
 | T12 | Apply: session 2 with the approved changes | S1 | console/ | pending |
 | T13 | Verify: compare PMS `/api/bookings/<ref>` with the plan, ✅/❌ | S1 | console/ | pending |

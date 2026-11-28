@@ -20,7 +20,9 @@ python -m venv .venv
 copy .env.example .env   # then paste your HAI_API_KEY into .env
 .\.venv\Scripts\python smoke_test.py --check-only   # key + region check
 .\.venv\Scripts\python smoke_test.py                # first real agent run
+.\.venv\Scripts\python -m uvicorn console.app:app --reload --port 8000   # Frontdesk console, http://localhost:8000
 ```
+The console uses a simulated agent by default. Set `FRONTDESK_AGENT=h` and `PMS_URL=...` in `.env` to drive the real PMS with H agents.
 
 ## Submission checklist (due 16:00)
 - [ ] ~100-word description + customer frustration

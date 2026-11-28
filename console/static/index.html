@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Frontdesk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo">🛎️</span> Frontdesk <span class="hotel">· The Pitfield, London</span></div>
+    <div class="topbar-right">
+      <span id="mode" class="pill"></span>
+      <a id="pms-link" class="ghost-btn" target="_blank" rel="noopener" hidden>Open PMS ↗</a>
+      <button id="reset" class="ghost-btn" title="Reset console and PMS demo data">Reset demo</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="col inbox">
+      <h2>Guest inbox</h2>
+      <ul id="inbox" class="inbox-list"></ul>
+    </section>
+
+    <section class="col detail" id="detail">
+      <div class="empty">Select a guest email.</div>
+    </section>
+
+    <section class="col agent">
+      <h2>Agent</h2>
+      <div id="agent-panel" class="agent-panel">
+        <div class="empty small">No agent running.</div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

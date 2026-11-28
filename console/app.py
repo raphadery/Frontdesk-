@@ -1,0 +1,269 @@
+"""Frontdesk console: FastAPI backend (SPEC section 7).
+
+Run:  .\\.venv\\Scripts\\python -m uvicorn console.app:app --reload --port 8000
+Env:  FRONTDESK_AGENT=mock|h   PMS_URL=https://...   PMS_RESET_TOKEN=...
+"""
+
+from __future__ import annotations
+
+import copy
+import json
+import os
+import time
+from pathlib import Path
+from typing import Any
+
+try:  # OS certificate store (this network re-signs HTTPS)
+    import truststore
+
+    truststore.inject_into_ssl()
+except ImportError:  # pragma: no cover
+    pass
+
+import httpx  # noqa: E402
+from dotenv import load_dotenv  # noqa: E402
+from fastapi import FastAPI, HTTPException  # noqa: E402
+from fastapi.responses import FileResponse  # noqa: E402
+from fastapi.staticfiles import StaticFiles  # noqa: E402
+from pydantic import BaseModel  # noqa: E402
+
+from .agent import Run, make_agent  # noqa: E402
+from .mock_data import FALLBACK_EMAILS  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent
+load_dotenv(ROOT.parent / ".env")
+
+AGENT_KIND = os.getenv("FRONTDESK_AGENT", "mock").lower()
+PMS_URL = os.getenv("PMS_URL", "").rstrip("/")
+PMS_RESET_TOKEN = os.getenv("PMS_RESET_TOKEN", "")
+
+app = FastAPI(title="Frontdesk console")
+app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
+
+agent = make_agent(AGENT_KIND)
+
+# ---------------------------------------------------------------- state
+# Email states: new, analysing, awaiting_approval, applying, verifying, verified,
+#               sent, needs_human, rejected, error
+EMAILS: dict[str, dict[str, Any]] = {}
+RUNS: dict[str, Run] = {}
+
+
+def load_emails() -> list[dict[str, Any]]:
+    path = ROOT / "data" / "emails.json"
+    if path.exists():
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return data["emails"] if isinstance(data, dict) else data
+    return copy.deepcopy(FALLBACK_EMAILS)
+
+
+def reset_state() -> None:
+    EMAILS.clear()
+    RUNS.clear()
+    for e in load_emails():
+        EMAILS[e["id"]] = {
+            "email": e,
+            "state": "new",
+            "plan": None,
+            "approved_plan": None,
+            "analyse_run": None,
+            "apply_run": None,
+            "checks": None,
+            "sent_reply": None,
+            "updated": time.time(),
+        }
+
+
+reset_state()
+
+
+def get_email(email_id: str) -> dict[str, Any]:
+    if email_id not in EMAILS:
+        raise HTTPException(404, f"unknown email {email_id}")
+    return EMAILS[email_id]
+
+
+def set_state(item: dict[str, Any], state: str) -> None:
+    item["state"] = state
+    item["updated"] = time.time()
+
+
+def public_item(item: dict[str, Any]) -> dict[str, Any]:
+    return {k: v for k, v in item.items()}
+
+
+# ---------------------------------------------------------------- models
+class Change(BaseModel):
+    field: str
+    current: str | None = None
+    proposed: str
+    reason: str | None = None
+
+
+class ApprovedPlan(BaseModel):
+    booking_ref: str | None = None
+    changes: list[Change] | None = None
+    draft_reply: str
+
+
+class SendBody(BaseModel):
+    reply: str | None = None
+
+
+# ---------------------------------------------------------------- routes
+@app.get("/")
+def index() -> FileResponse:
+    return FileResponse(ROOT / "static" / "index.html")
+
+
+@app.get("/api/config")
+def config() -> dict[str, Any]:
+    return {"agent": AGENT_KIND, "pms_url": PMS_URL or None}
+
+
+@app.get("/api/emails")
+def list_emails() -> list[dict[str, Any]]:
+    items = sorted(EMAILS.values(), key=lambda i: i["email"].get("received_at", ""))
+    return [public_item(i) for i in items]
+
+
+@app.post("/api/emails/{email_id}/analyse")
+def analyse(email_id: str) -> dict[str, Any]:
+    item = get_email(email_id)
+    if item["state"] in ("analysing", "applying"):
+        raise HTTPException(409, "a run is already in progress for this email")
+    run = agent.start("analyse", item["email"])
+    RUNS[run.id] = run
+    item.update(analyse_run=run.id, plan=None, approved_plan=None, apply_run=None, checks=None)
+    set_state(item, "analysing")
+    return {"run_id": run.id}
+
+
+@app.post("/api/emails/{email_id}/apply")
+def apply(email_id: str, body: ApprovedPlan) -> dict[str, Any]:
+    item = get_email(email_id)
+    if item["state"] != "awaiting_approval":
+        raise HTTPException(409, f"email is {item['state']}, not awaiting approval")
+    plan = body.model_dump()
+    item["approved_plan"] = plan
+    if not plan.get("changes"):  # nothing to change in the PMS: go straight to reply
+        item["checks"] = []
+        set_state(item, "verified")
+        return {"run_id": None}
+    run = agent.start("apply", item["email"], plan)
+    RUNS[run.id] = run
+    item["apply_run"] = run.id
+    set_state(item, "applying")
+    return {"run_id": run.id}
+
+
+@app.post("/api/emails/{email_id}/reject")
+def reject(email_id: str) -> dict[str, Any]:
+    item = get_email(email_id)
+    set_state(item, "rejected")
+    return public_item(item)
+
+
+@app.get("/api/runs/{run_id}")
+def get_run(run_id: str) -> dict[str, Any]:
+    run = RUNS.get(run_id)
+    if not run:
+        raise HTTPException(404, "unknown run")
+    agent.poll(run)
+    item = EMAILS.get(run.email_id)
+    if item and run.status != "running":
+        on_run_finished(item, run)
+    return run.public()
+
+
+@app.post("/api/runs/{run_id}/cancel")
+def cancel_run(run_id: str) -> dict[str, Any]:
+    run = RUNS.get(run_id)
+    if not run:
+        raise HTTPException(404, "unknown run")
+    agent.cancel(run)
+    item = EMAILS.get(run.email_id)
+    if item:
+        set_state(item, "new" if run.kind == "analyse" else "awaiting_approval")
+    return run.public()
+
+
+def on_run_finished(item: dict[str, Any], run: Run) -> None:
+    if run.kind == "analyse" and item["state"] == "analysing":
+        if run.status == "done" and run.result:
+            item["plan"] = run.result
+            set_state(item, "needs_human" if run.result.get("needs_human") else "awaiting_approval")
+        else:
+            set_state(item, "error")
+    elif run.kind == "apply" and item["state"] == "applying":
+        if run.status == "done":
+            set_state(item, "verifying")
+            item["checks"] = verify_changes(item)
+            set_state(item, "verified")
+        else:
+            set_state(item, "error")
+
+
+# ---------------------------------------------------------------- verify (T13)
+def _norm(s: Any) -> str:
+    return str(s if s is not None else "").strip().lower().replace("-", "_").replace(" ", "_")
+
+
+def _value_matches(expected: str, actual: Any) -> bool:
+    if isinstance(actual, bool):
+        return actual == (_norm(expected) in ("yes", "true", "1", "on", "checked"))
+    exp, act = str(expected).strip().lower(), str(actual if actual is not None else "").strip().lower()
+    return exp == act or (len(exp) > 3 and exp in act)
+
+
+def verify_changes(item: dict[str, Any]) -> list[dict[str, Any]]:
+    plan = item["approved_plan"] or {}
+    changes = plan.get("changes") or []
+    if not PMS_URL:
+        return [{"field": c["field"], "expected": c["proposed"], "actual": "(mock)", "ok": True} for c in changes]
+    ref = plan.get("booking_ref") or item["email"].get("booking_ref")
+    try:
+        r = httpx.get(f"{PMS_URL}/api/bookings/{ref}", timeout=20)
+        r.raise_for_status()
+        booking = r.json()
+    except Exception as exc:  # noqa: BLE001
+        return [{"field": c["field"], "expected": c["proposed"], "actual": f"PMS error: {exc}", "ok": False}
+                for c in changes]
+    keys = {_norm(k): k for k in booking}
+    checks = []
+    for c in changes:
+        key = keys.get(_norm(c["field"]))
+        actual = booking.get(key) if key else None
+        checks.append({"field": c["field"], "expected": c["proposed"],
+                       "actual": actual if key else "(field not found)",
+                       "ok": bool(key) and _value_matches(c["proposed"], actual)})
+    return checks
+
+
+@app.post("/api/emails/{email_id}/verify")
+def verify(email_id: str) -> dict[str, Any]:
+    item = get_email(email_id)
+    item["checks"] = verify_changes(item)
+    return {"checks": item["checks"]}
+
+
+@app.post("/api/emails/{email_id}/send")
+def send(email_id: str, body: SendBody) -> dict[str, Any]:
+    item = get_email(email_id)
+    if item["state"] not in ("verified", "needs_human"):
+        raise HTTPException(409, f"email is {item['state']}, cannot send yet")
+    item["sent_reply"] = body.reply or (item["approved_plan"] or item["plan"] or {}).get("draft_reply")
+    set_state(item, "sent")
+    return public_item(item)
+
+
+@app.post("/api/demo/reset")
+def demo_reset() -> dict[str, Any]:
+    pms = None
+    if PMS_URL and PMS_RESET_TOKEN:
+        try:
+            pms = httpx.post(f"{PMS_URL}/api/reset", headers={"X-Reset-Token": PMS_RESET_TOKEN}, timeout=30).status_code
+        except Exception as exc:  # noqa: BLE001
+            pms = f"error: {exc}"
+    reset_state()
+    return {"ok": True, "pms_reset": pms}
