@@ -41,7 +41,7 @@ Alternative (puts the approval first):
 Python · FastAPI · Flask + SQLite · H Company Agents API (`h/web-surfer-flash`, `hai-agents` SDK) · Render
 
 ## Links
-- Live product: https://frontdesk-console.onrender.com (login: `frontdesk` / password given to judges; ask Raphaël)
+- Live product: https://frontdesk-console.onrender.com (login: user `frontdesk`, password in the submission form's private notes field, not in the public text)
 - Demo booking system (PitfieldDesk): https://pitfielddesk.onrender.com
 - Code: https://github.com/raphadery/computer-use-agents-hackathon-london (public from 15:20)
 - Demo video: `TODO` (recorded ~15:00; YouTube unlisted or Loom)
@@ -53,6 +53,6 @@ Python · FastAPI · Flask + SQLite · H Company Agents API (`h/web-surfer-flash
 - [ ] Repo public. `.env` was never committed (`git log --all -- .env` is empty, checked 13:25).
 - [ ] Add an MIT `LICENSE` (the showcase shows the licence from the repo).
 - [ ] README: fill the video and showcase links, and remove the "Submission checklist" and "Judging weights" sections (move them to NOTES).
-- [ ] Decide how judges log in to the console: share the password in the form, or set `CONSOLE_PASSWORD` empty on Render for the judging window (then anyone with the link can start H runs on our key and reset the demo). Without the login, the live link shows a 401.
+- [ ] Judges' login (decided 13:30: share the password): put user `frontdesk` + the password in the submit form's private field (or tell the organisers). Never in the showcase text, README or repo.
 - [ ] Check both Render services are awake (`/healthz`), then click Reset demo.
 - [ ] Optional: the sister's real numbers (SPEC §11 Q1), if she answers.
