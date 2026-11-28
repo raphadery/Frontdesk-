@@ -105,3 +105,23 @@ Sessions 2 and 3 (S2, S3) only pick up tasks assigned to them below.
 - [ ] **Ask the organisers: max video length, and finalist pitch length.** Until then we assume a 3 min pitch and a 2–3 min video.
 - [ ] 13:45 go / no-go on stretch goals.
 - [ ] 14:30 rehearse; 15:00 record video; 15:20 showcase entry; 15:45 submit.
+
+## Hackathon reference (moved from README before going public)
+### Submission checklist (due 16:00)
+- [ ] ~100-word description + customer frustration
+- [ ] Code link (public, or shared with judges)
+- [ ] Live product link
+- [ ] Short demo video (backup if the live demo misbehaves)
+- [ ] Project on showcase.hcompany.ai (required)
+
+### Judging weights
+| Criterion | Weight |
+|---|---|
+| Use of computer use (agent driving a real interface, not scripted) | 25% |
+| Technical execution & reliability (survives repeated runs) | 25% |
+| Usefulness & impact | 20% |
+| Originality & innovation | 15% |
+| UX & user control (oversight) | 10% |
+| Demo clarity & Q&A | 5% |
+
+Finalists announced 17:00, live pitches from 17:15.
