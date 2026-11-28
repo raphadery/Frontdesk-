@@ -56,6 +56,8 @@ Sessions 2 and 3 (S2, S3) only pick up tasks assigned to them below.
 | T12 | Apply: session 2 with the approved changes | S1 | console/ | ✅ code done (same file); real run waits for T31 |
 | CP1 | **Checkpoint 1 passed 11:43**: real E1 on https://pitfielddesk.onrender.com: Analyse 52 s → plan ok → Apply 43 s → Verify ✅✅ | S1 | | ✅ |
 | Live | 11:45 real runs: **E6** refund → needs_human, no change (49 s) ✅ · **E2** no ref → searched "Okafor", found PH-1048, ETA 23:30 + Notes, single save, verify ✅✅ (49 s + 47 s) | S1 | | ✅ |
+| Live2 | 11:50–12:00 real runs: **E3** Children 1 + Cot ✅✅ · **E4** (no ref) fixed: agent now checks the night of the current departure date, proposes Departure 2026-11-30, ref recovered from its facts, verify ✅ · **E5** allergy Notes ✅. All 6 emails pass live once | S1 | | ✅ |
+| Screen | 12:01 console shows the agent's live screenshot during runs (fetched by the backend, key stays server-side). Committed d76c4ae, **not pushed yet** (S2 harness running) | S1 | console/ | ✅ local |
 | ⚠️ | **Every push to `main` redeploys the PMS and wipes its data** (seen 11:47). Before rehearsals and the demo: no pushes, or set Render Build Filter to `pms/**` | all | | open |
 | T13 | Verify: compare PMS `/api/bookings/<ref>` with the plan, ✅/❌ | S1 | console/ | ✅ tested against real PMS JSON (scratch DB) |
 | T20 | Can `h/web-surfer-flash` find a booking and edit its notes in a public QloApps or HotelDruid demo? 2 runs each, nothing destructive | S2 | experiments/ | ready |
